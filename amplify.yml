@@ -4,7 +4,27 @@ frontend:
     preBuild:
       commands: []
     build:
-      commands: []
+      commands:
+        # REFRESH THE BUNDLED FALLBACK FEED AT BUILD TIME.
+        # signal-flow-digest.html fetches the live feed from GitHub Pages and falls back to
+        # these two files when it cannot. Checked in by hand they go stale within days, so a
+        # visitor who arrives while Pages is down sees week-old news. This pulls them from the
+        # feed repo on every build.
+        # raw.githubusercontent.com, not the Pages host: no propagation delay, and it is the
+        # same commit the task just pushed.
+        # IT CANNOT BREAK A BUILD. A failed fetch, a non-200 or JSON that does not carry
+        # {updated, issues|vendors} leaves the checked-in copy exactly as it is and the build
+        # continues. Watch the build log for "kept bundled" — that is the feed being
+        # unreachable, not the site being broken.
+        - |
+          for f in issues.json vendors.json; do
+            if curl -fsSL --max-time 30 "https://raw.githubusercontent.com/magekfilmworks/proav-signal-flow-feed/main/$f" -o "/tmp/$f" \
+               && node -e "const j=JSON.parse(require('fs').readFileSync('/tmp/$f','utf8')); if(!j.updated||!(j.issues||j.vendors)) process.exit(1)"; then
+              mkdir -p signal-flow && cp "/tmp/$f" "signal-flow/$f" && echo "refreshed $f"
+            else
+              echo "kept bundled $f"
+            fi
+          done
   artifacts:
     baseDirectory: /
     files:
