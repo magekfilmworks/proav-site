@@ -140,7 +140,13 @@
       <h3 class="sf-bm-title display">Latest from the vendors.</h3>
       <div class="sf-bm-note">Four newest per tab. Dates are as published by the source where known.</div>
     </div>
-    <div class="sf-tabs" id="sfTabs" role="tablist" aria-label="Choose a vendor"></div>
+    <!-- Vendor tabs. On a phone the first five show plus a "More (n)" button; the rest
+         live in #sfTabsMore, revealed inline below. role is "group" with aria-pressed on
+         each button rather than tablist/tab: the card grid is not marked up as a tabpanel,
+         so the tab roles promised a widget that was not there, and a plain "More" button
+         cannot legally sit inside a tablist. -->
+    <div class="sf-tabs" id="sfTabs" role="group" aria-label="Choose a vendor"></div>
+    <div class="sf-tabs sf-tabs-panel" id="sfTabsMore" role="group" aria-label="More vendors" hidden></div>
     <div class="sf-items" id="sfBmItems"></div>
   </div>
   <noscript><p class="sf-empty">Turn on JavaScript to read Signal Flow Digest.</p></noscript>
@@ -439,6 +445,10 @@
        regex. Duplicates by title are dropped, curated items win. */
     const VENDORS = [];
     const LIMIT = 4;
+    // Phones get five tabs and a "More" button; 640px is the cut, re-checked on rotation.
+    const FIRST_ROW = 5;
+    const PHONE_Q = window.matchMedia('(max-width: 640px)');
+    let tabsOpen = false;
     let vendorData = {}, activeVendor = null;
     const keyOf = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
@@ -477,17 +487,53 @@
       }).filter(x => x.n > 0 && x.items.length);
       if (!have.length) { wrap.hidden = true; return; }
       if (!activeVendor || !have.some(x => x.v.key === activeVendor)) { activeVendor = have[0].v.key; vendorTag = null; }
-      tabs.innerHTML = have.map(x => '<button type="button" role="tab" class="sf-tab' + (x.v.key === activeVendor ? ' active' : '') +
-        '" data-v="' + x.v.key + '" aria-selected="' + (x.v.key === activeVendor) + '">' + esc(x.v.label) + '</button>').join('');
+
+      /* THE TAB BAR. Above 640px every eligible tab sits in one wrapping row. At or below
+         640px only the first FIRST_ROW show, plus "More (n)"; the rest are revealed inline
+         in #sfTabsMore. If the selected vendor is one of the hidden ones it takes the last
+         slot of the first row — so you can always see where you are — and the tab it
+         displaces moves into More. Everything else stays in the feed's order. */
+      const panel = document.getElementById('sfTabsMore');
+      let row = have, rest = [];
+      if (PHONE_Q.matches && have.length > FIRST_ROW) {
+        row = have.slice(0, FIRST_ROW);
+        rest = have.slice(FIRST_ROW);
+        const hidden = rest.findIndex(x => x.v.key === activeVendor);
+        if (hidden >= 0) {
+          const displaced = row[FIRST_ROW - 1];
+          row = row.slice(0, FIRST_ROW - 1).concat([rest[hidden]]);
+          rest = rest.slice(0, hidden).concat([displaced], rest.slice(hidden + 1));
+          rest.sort((a, b) => have.indexOf(a) - have.indexOf(b));   // back into file order
+        }
+      } else {
+        tabsOpen = false;
+      }
+      const tabBtn = x => '<button type="button" class="sf-tab' + (x.v.key === activeVendor ? ' active' : '') +
+        '" data-v="' + esc(x.v.key) + '" aria-pressed="' + (x.v.key === activeVendor) + '">' + esc(x.v.label) + '</button>';
+      tabs.innerHTML = row.map(tabBtn).join('') + (rest.length
+        ? '<button type="button" class="sf-tab sf-tab-more" id="sfMore" aria-expanded="' + tabsOpen +
+          '" aria-controls="sfTabsMore">' + (tabsOpen ? 'Less' : 'More (' + rest.length + ')') + '</button>'
+        : '');
+      if (panel) {
+        panel.innerHTML = rest.map(tabBtn).join('');
+        panel.hidden = !(rest.length && tabsOpen);
+      }
+
       const cur = have.find(x => x.v.key === activeVendor);
       const show = vendorTag ? cur.items.filter(o => hasTag(o.it, vendorTag)) : cur.items;
       grid.innerHTML = (vendorTag ? filterBar(vendorTag) : '') +
         (show.length ? show.map(o => itemHtml(o.it, o.when)).join('')
                      : '<p class="sf-empty">Nothing in this tab carries #' + esc(vendorTag) + '.</p>');
       // Tapping a tab clears the filter — the same tab again is how you get back out of one.
-      tabs.querySelectorAll('.sf-tab').forEach(btn => btn.onclick = () => {
-        vendorTag = null; activeVendor = btn.dataset.v; renderVendors();
+      // Picking one out of More also collapses More, with that tab left visibly selected.
+      [tabs, panel].forEach(host => {
+        if (!host) return;
+        host.querySelectorAll('.sf-tab[data-v]').forEach(btn => btn.onclick = () => {
+          vendorTag = null; activeVendor = btn.dataset.v; tabsOpen = false; renderVendors();
+        });
       });
+      const more = document.getElementById('sfMore');
+      if (more) more.onclick = () => { tabsOpen = !tabsOpen; renderVendors(); };
       wrap.hidden = false;
     }
 
@@ -547,6 +593,13 @@
     }
     wireTags(box, () => issueTag, v => { issueTag = v; }, render);
     wireTags(document.getElementById('sfBmItems'), () => vendorTag, v => { vendorTag = v; }, renderVendors);
+
+    // Crossing 640px — a rotation or a resized window — rebuilds the tab bar and closes More.
+    (function () {
+      const onChange = function () { tabsOpen = false; renderVendors(); };
+      if (PHONE_Q.addEventListener) PHONE_Q.addEventListener('change', onChange);
+      else if (PHONE_Q.addListener) PHONE_Q.addListener(onChange);
+    })();
 
     // Live feed (updated daily by the Signal Flow task); falls back to the
     // copy bundled with the site if the feed can't be reached.

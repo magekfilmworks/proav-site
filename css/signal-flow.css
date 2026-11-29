@@ -569,3 +569,51 @@ section.sf-page {
   font-size: 13px;
   color: var(--graphite-light);
 }
+
+/* ── Mobile vendor tabs: five, then "More" ─────────────────────────────────────
+   Eleven tabs will not sit on a phone in one row, and a horizontally scrolling
+   row hides tabs behind a gesture nobody is told about. So below 640px the first
+   five show with a More button, and the rest drop in underneath. */
+.sf-tabs-panel {
+  margin-top: -8px;
+}
+
+.sf-tabs-panel[hidden] {
+  display: none;
+}
+
+/* The More button is a tab in shape only — a dashed edge and a chevron mark it as
+   a control rather than a vendor, so it is not mistaken for a twelfth tab. */
+.sf-tab-more {
+  border-style: dashed;
+  color: var(--signal-white);
+}
+
+.sf-tab-more::after {
+  content: " \25BE";
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.sf-tab-more[aria-expanded="true"]::after {
+  transform: rotate(180deg);
+}
+
+.sf-tab-more[aria-expanded="true"] {
+  border-color: var(--tungsten-amber);
+  color: var(--tungsten-amber);
+}
+
+.sf-tab:focus-visible {
+  outline: 2px solid var(--tungsten-amber);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  /* a thumb needs 44px; the desktop tab is 32px tall */
+  .sf-tab {
+    min-height: 44px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
