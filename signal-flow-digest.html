@@ -147,6 +147,10 @@
          cannot legally sit inside a tablist. -->
     <div class="sf-tabs" id="sfTabs" role="group" aria-label="Choose a vendor"></div>
     <div class="sf-tabs sf-tabs-panel" id="sfTabsMore" role="group" aria-label="More vendors" hidden></div>
+    <!-- "About <vendor>" button, shown only while the open tab's vendor carries a
+         learn_more block in the feed. Sits in the tab header, never on a card. -->
+    <div class="sf-learn" id="sfLearn" hidden></div>
+    <dialog class="sf-dialog" id="sfLearnDlg" aria-labelledby="sfLearnTitle"></dialog>
     <div class="sf-items" id="sfBmItems"></div>
   </div>
   <noscript><p class="sf-empty">Turn on JavaScript to read Signal Flow Digest.</p></noscript>
@@ -196,9 +200,16 @@
       label.className = 'video-eyebrow ' + seg;
     }
   }
+  /* This page has no video modal — the handler came over with the shared script block
+     and threw on every Escape press, which killed the rest of that keydown listener.
+     Same fault showcall.html had. Guarded rather than removed, so the block stays
+     identical to the other pages' copy. */
   function closeVideoModal() {
-    document.getElementById('videoModal').classList.remove('open');
-    document.getElementById('videoModalIframe').src = ''; // stop playback
+    const m = document.getElementById('videoModal');
+    if (!m) return;
+    m.classList.remove('open');
+    const f = document.getElementById('videoModalIframe');
+    if (f) f.src = ''; // stop playback
     document.body.style.overflow = '';
   }
   document.addEventListener('keydown', (e) => {
@@ -213,7 +224,9 @@
     document.body.style.overflow = 'hidden';
   }
   function closeImageModal() {
-    document.getElementById('imageModal').classList.remove('open');
+    const m = document.getElementById('imageModal');   // not on this page either
+    if (!m) return;
+    m.classList.remove('open');
     document.body.style.overflow = '';
   }
   // mobile hamburger menu
@@ -411,8 +424,18 @@
     }
 
     function itemHtml(it, when) {
+      /* THE LABEL top-left of a card. The feed's own `category` wins: `beat` is a coarse
+         internal bucket and reads wrong on most posts. Only 40 of the 180 items in the
+         feed carry a category today, so the beat chip stays as the fallback and keeps
+         its segment colour — including the Fusion→graphics override, now fallback only.
+         One neutral style for every category: the list grows, so nothing is keyed to a
+         particular name. */
       const b = BEATS[beatOf(it)] || BEATS.field;
-      let h = '<article class="sf-item tile"><div class="sf-chips"><span class="segment-chip ' + b.seg + '">' + b.label + '</span>' +
+      const cat = (typeof it.category === 'string' && it.category.trim()) ? it.category.trim() : '';
+      const label = cat
+        ? '<span class="segment-chip sf-cat">' + esc(cat) + '</span>'
+        : '<span class="segment-chip ' + b.seg + '">' + b.label + '</span>';
+      let h = '<article class="sf-item tile"><div class="sf-chips">' + label +
         (when ? '<span class="sf-when">' + esc(when) + '</span>' : '') +
         (it.status_label ? '<span class="sf-status">' + esc(it.status_label) + '</span>' : '') +
         (it.price ? '<span class="sf-status">' + esc(it.price) + '</span>' : '') + '</div>' +
@@ -476,6 +499,51 @@
       return pin.concat(out, fill).slice(0, LIMIT);
     }
 
+    /* "About <vendor>" — only for vendors the feed gives a learn_more block. Everything
+       shown comes from the feed; nothing about any product is written into this page.
+       A native <dialog> does the hard parts: Esc closes it, focus is trapped inside and
+       the page behind is inert. The close handler puts focus back on the button, which
+       is re-created on every render, so it is looked up by id rather than held. */
+    function renderLearnMore() {
+      const host = document.getElementById('sfLearn');
+      const dlg = document.getElementById('sfLearnDlg');
+      if (!host || !dlg) return;
+      const lm = (vendorData[activeVendor] || {}).learn_more;
+      const ok = lm && typeof lm === 'object' && (lm.title || lm.summary);
+      if (!ok) {
+        host.hidden = true; host.innerHTML = '';
+        if (dlg.open) { dlg.close ? dlg.close() : dlg.removeAttribute('open'); }
+        return;
+      }
+      const title = String(lm.title || 'Learn more');
+      const links = Array.isArray(lm.links) ? lm.links.filter(l => l && l.url) : [];
+      host.hidden = false;
+      host.innerHTML = '<button type="button" class="sf-learn-btn" id="sfLearnBtn" aria-haspopup="dialog">' +
+        esc(title) + ' <span aria-hidden="true">ⓘ</span></button>';
+      dlg.innerHTML =
+        '<h4 class="sf-dialog-title" id="sfLearnTitle">' + esc(title) + '</h4>' +
+        (lm.summary ? '<p class="sf-dialog-sum">' + esc(lm.summary) + '</p>' : '') +
+        (links.length ? '<ul class="sf-dialog-links">' + links.map(l =>
+          '<li><a href="' + esc(safeUrl(l.url)) + '" target="_blank" rel="noopener noreferrer">' +
+          esc(l.label || l.url) + ' ↗</a></li>').join('') + '</ul>' : '') +
+        '<button type="button" class="sf-dialog-close" id="sfLearnClose">Close</button>';
+
+      document.getElementById('sfLearnBtn').onclick = function () {
+        if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+        document.documentElement.classList.add('sf-noscroll');
+        const c = document.getElementById('sfLearnClose');
+        if (c) c.focus();
+      };
+      document.getElementById('sfLearnClose').onclick = function () {
+        if (dlg.close) dlg.close(); else { dlg.removeAttribute('open'); if (dlg.onclose) dlg.onclose(); }
+      };
+      dlg.onclose = function () {
+        document.documentElement.classList.remove('sf-noscroll');
+        const btn = document.getElementById('sfLearnBtn');
+        if (btn) btn.focus();
+      };
+    }
+
     function renderVendors() {
       const wrap = document.getElementById('sfVendors'), grid = document.getElementById('sfBmItems'), tabs = document.getElementById('sfTabs');
       if (!wrap || !grid || !tabs) return;
@@ -534,6 +602,7 @@
       });
       const more = document.getElementById('sfMore');
       if (more) more.onclick = () => { tabsOpen = !tabsOpen; renderVendors(); };
+      renderLearnMore();
       wrap.hidden = false;
     }
 

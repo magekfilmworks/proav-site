@@ -617,3 +617,110 @@ section.sf-page {
     padding-bottom: 0;
   }
 }
+
+/* ── v5: the card's category label ────────────────────────────────────────────
+   One neutral chip for every category. The feed's list grows on its own, so
+   nothing here is keyed to a particular category name or colour; the amber,
+   cyan and graphite segment chips stay for the beat fallback. */
+.sf-cat {
+  background: rgba(245,245,240,0.10);
+  color: var(--signal-white);
+  text-transform: uppercase;
+}
+
+/* ── v5: "About <vendor>" ─────────────────────────────────────────────────── */
+.sf-learn {
+  margin: 0 0 18px;
+}
+
+.sf-learn[hidden] {
+  display: none;
+}
+
+.sf-learn-btn {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border-quiet);
+  background: transparent;
+  color: var(--graphite-light);
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.sf-learn-btn:hover {
+  border-color: var(--data-cyan);
+  color: var(--data-cyan);
+}
+
+.sf-learn-btn:focus-visible,
+.sf-dialog-close:focus-visible,
+.sf-dialog-links a:focus-visible {
+  outline: 2px solid var(--tungsten-amber);
+  outline-offset: 2px;
+}
+
+.sf-dialog {
+  width: min(520px, calc(100vw - 32px));
+  padding: 26px 26px 22px;
+  border: 1px solid var(--border-quiet);
+  border-radius: 10px;
+  background: var(--stage-black-raised, #131316);
+  color: var(--text-soft, #d8d8dc);
+}
+
+.sf-dialog::backdrop {
+  background: rgba(0,0,0,0.72);
+}
+
+.sf-dialog-title {
+  margin: 0 0 10px;
+  font-size: 18px;
+  color: var(--signal-white);
+}
+
+.sf-dialog-sum {
+  margin: 0 0 16px;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.sf-dialog-links {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sf-dialog-links a {
+  font-size: 14px;
+  color: var(--data-cyan);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(42,217,236,0.35);
+}
+
+.sf-dialog-close {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--border-quiet);
+  background: transparent;
+  color: var(--signal-white);
+  cursor: pointer;
+}
+
+/* the page behind a modal must not scroll */
+.sf-noscroll,
+.sf-noscroll body {
+  overflow: hidden;
+}
