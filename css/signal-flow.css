@@ -498,3 +498,74 @@ section.sf-page {
 .sf-coming .place {
   color: var(--graphite-light);
 }
+
+/* #tags on a card. Quiet outline chips: same family as the status chip, smaller and lower
+   contrast, so they read as metadata and never compete with the orange category chip. */
+.sf-tagrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 14px;
+}
+
+.sf-hash {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1;
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-quiet);
+  background: transparent;
+  color: var(--graphite-light);
+  opacity: 0.78;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.sf-hash:hover {
+  opacity: 1;
+  border-color: var(--signal-white);
+  color: var(--signal-white);
+}
+
+.sf-hash:focus-visible,
+.sf-filter-x:focus-visible {
+  outline: 2px solid var(--tungsten-amber);
+  outline-offset: 2px;
+}
+
+/* the "Filtered: #tag ✕" bar above a filtered list */
+.sf-filterbar {
+  grid-column: span 12;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--tungsten-amber);
+}
+
+.sf-filter-x {
+  font: inherit;
+  line-height: 1;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--tungsten-amber);
+  background: transparent;
+  color: var(--tungsten-amber);
+  cursor: pointer;
+}
+
+/* an empty filtered list still has to span the grid */
+.sf-items > .sf-empty {
+  grid-column: span 12;
+}
+
+/* the optional note under a Coming Up entry — a class's price and length live here */
+.sf-coming .sf-note-line {
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--graphite-light);
+}

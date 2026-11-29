@@ -401,7 +401,7 @@
         if (i < 0) i = issues.length - 1;
         jumpNote = 'No issue on ' + fmtShort(v) + ' — showing ' + fmtShort(issues[i].date);
       }
-      idx = i; render();
+      idx = i; issueTag = null; render();
     }
 
     function itemHtml(it, when) {
@@ -413,6 +413,13 @@
         '<h3>' + esc(it.title) + '</h3><div class="sf-vendor">' + esc(it.vendor) + '</div>' +
         '<p class="sf-brief">' + esc(it.brief) + '</p>' +
         (it.spec ? '<p class="sf-spec">' + esc(it.spec) + '</p>' : '');
+      // #tags from the feed. At most 6, escaped, never injected as HTML, non-strings ignored.
+      // Display keeps the feed's casing (OWC stays OWC); matching is case-insensitive.
+      const tags = (Array.isArray(it.tags) ? it.tags : []).filter(t => typeof t === 'string' && t.trim()).slice(0, 6);
+      if (tags.length) {
+        h += '<div class="sf-tagrow">' + tags.map(t =>
+          '<button type="button" class="sf-hash" data-tag="' + esc(t) + '">#' + esc(t) + '</button>').join('') + '</div>';
+      }
       if (it.what || it.why || it.watch) {
         h += '<details><summary>WHAT \u00b7 WHY \u00b7 WATCH</summary><dl class="sf-detail">' +
           (it.what ? '<dt>WHAT</dt><dd>' + esc(it.what) + '</dd>' : '') +
@@ -425,18 +432,22 @@
       return h + '</article>';
     }
 
-    /* Latest by vendor: tabs for Blackmagic, Barco, Analog Way, PixelHue (four cards each).
-       Items come from /signal-flow/vendors.json (curated, dated by the source) merged with any briefing item
-       whose lead vendor matches. Duplicates by title are dropped, curated items win. */
-    const VENDORS = [
-      { key: 'blackmagic', label: 'BLACKMAGIC', test: it => /^\s*blackmagic/i.test(it.vendor || '') || /blackmagic/i.test(it.title || '') },
-      { key: 'barco',      label: 'BARCO',      test: it => /^\s*barco/i.test(it.vendor || '') || /\bbarco\b/i.test(it.title || '') },
-      { key: 'analogway',  label: 'ANALOG WAY', test: it => /^\s*analog ?way/i.test(it.vendor || '') || /aquilon|analog ?way/i.test(it.title || '') },
-      { key: 'pixelhue',   label: 'PIXELHUE',   test: it => /^\s*pixel ?hue/i.test(it.vendor || '') || /pixelhue|\b(q8|p80|p20)\b/i.test(it.title || '') }
-    ];
+    /* Latest by vendor: one tab per vendor in vendors.json, IN THE ORDER THAT FILE LISTS THEM.
+       Nothing is hard-coded here and nothing is sorted — the feed owner adds, removes or reorders
+       vendors without a site change. Items come from /signal-flow/vendors.json (curated, dated by
+       the source) merged with any briefing item whose vendor/title matches that vendor's "match"
+       regex. Duplicates by title are dropped, curated items win. */
+    const VENDORS = [];
     const LIMIT = 4;
     let vendorData = {}, activeVendor = null;
     const keyOf = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+    // The live #tag filter in each of the two lists. null = off.
+    let vendorTag = null, issueTag = null;
+    const hasTag = (it, t) => (Array.isArray(it.tags) ? it.tags : [])
+      .some(x => typeof x === 'string' && x.toLowerCase() === String(t).toLowerCase());
+    const filterBar = t => '<div class="sf-filterbar"><span>Filtered: #' + esc(t) + '</span>' +
+      '<button type="button" class="sf-filter-x" aria-label="Clear the #' + esc(t) + ' filter">✕</button></div>';
 
     function vendorItems(v) {
       // order: pinned (owner-curated, always first) > dated items newest first > curated fillers (only until the tab holds LIMIT cards)
@@ -458,14 +469,25 @@
     function renderVendors() {
       const wrap = document.getElementById('sfVendors'), grid = document.getElementById('sfBmItems'), tabs = document.getElementById('sfTabs');
       if (!wrap || !grid || !tabs) return;
-      const have = VENDORS.map(v => ({ v: v, items: vendorItems(v) })).filter(x => x.items.length);
+      // A tab is hidden only while the feed gives that vendor nothing at all — no items and no
+      // curated entries. It appears on its own the day the feed carries one.
+      const have = VENDORS.map(v => {
+        const vd = vendorData[v.key] || {};
+        return { v: v, n: (vd.items || []).length + (vd.curated || []).length, items: vendorItems(v) };
+      }).filter(x => x.n > 0 && x.items.length);
       if (!have.length) { wrap.hidden = true; return; }
-      if (!activeVendor || !have.some(x => x.v.key === activeVendor)) activeVendor = have[0].v.key;
+      if (!activeVendor || !have.some(x => x.v.key === activeVendor)) { activeVendor = have[0].v.key; vendorTag = null; }
       tabs.innerHTML = have.map(x => '<button type="button" role="tab" class="sf-tab' + (x.v.key === activeVendor ? ' active' : '') +
         '" data-v="' + x.v.key + '" aria-selected="' + (x.v.key === activeVendor) + '">' + esc(x.v.label) + '</button>').join('');
       const cur = have.find(x => x.v.key === activeVendor);
-      grid.innerHTML = cur.items.map(o => itemHtml(o.it, o.when)).join('');
-      tabs.querySelectorAll('.sf-tab').forEach(btn => btn.onclick = () => { activeVendor = btn.dataset.v; renderVendors(); });
+      const show = vendorTag ? cur.items.filter(o => hasTag(o.it, vendorTag)) : cur.items;
+      grid.innerHTML = (vendorTag ? filterBar(vendorTag) : '') +
+        (show.length ? show.map(o => itemHtml(o.it, o.when)).join('')
+                     : '<p class="sf-empty">Nothing in this tab carries #' + esc(vendorTag) + '.</p>');
+      // Tapping a tab clears the filter — the same tab again is how you get back out of one.
+      tabs.querySelectorAll('.sf-tab').forEach(btn => btn.onclick = () => {
+        vendorTag = null; activeVendor = btn.dataset.v; renderVendors();
+      });
       wrap.hidden = false;
     }
 
@@ -473,7 +495,7 @@
       const x = issues[idx];
       if (!x) { box.innerHTML = '<p class="sf-empty">No briefing yet.</p>'; return; }
       const when = x.kind === 'weekly' && x.week_start ? fmt(x.week_start) + ' – ' + fmt(x.week_end) : fmt(x.date);
-      let h = '<div class="sf-bar"><span class="sf-kind">' + (x.kind === 'weekly' ? 'WEEKLY ROUNDUP' : 'DAILY BRIEFING') + '</span>' +
+      let h = '<div class="sf-bar"><span class="sf-kind">' + (x.kind === 'weekly' ? 'DIGEST · WEEKLY' : 'DIGEST') + '</span>' +
         '</div>' +
         '<div class="sf-jump"><label class="sf-jump-label" for="sfDate">JUMP TO DATE</label>' +
           '<input type="date" id="sfDate" class="sf-date-input" min="' + esc(issues[issues.length - 1].date) + '" max="' + esc(issues[0].date) + '" value="' + esc(x.date) + '">' +
@@ -485,23 +507,46 @@
         '</div>' +
           (jumpNote ? '<span class="sf-note" role="status">' + esc(jumpNote) + '</span>' : '') + '</div>' +
         '<h3 class="sf-headline display">' + esc(x.headline) + '</h3>' +
-        '<p class="sf-topline">' + esc(x.topline) + '</p><div class="sf-items">';
-      (x.items || []).forEach(it => { h += itemHtml(it); });
+        '<p class="sf-topline">' + esc(x.topline) + '</p>' +
+        (issueTag ? filterBar(issueTag) : '') + '<div class="sf-items">';
+      const list = issueTag ? (x.items || []).filter(it => hasTag(it, issueTag)) : (x.items || []);
+      list.forEach(it => { h += itemHtml(it); });
+      if (issueTag && !list.length) h += '<p class="sf-empty">No item in this issue carries #' + esc(issueTag) + '.</p>';
       h += '</div>';
       if (x.watch && x.watch.length) {
         h += '<div class="sf-coming"><div class="sf-coming-label">COMING UP</div><ul>' + x.watch.map(w =>
           '<li><time>' + esc(w.date) + (w.end && w.end !== w.date ? ' → ' + esc(w.end) : '') + '</time>' +
-          '<span class="sf-tag-slot">' + '<span class="sf-tag' + (w.kind === 'class' ? '' : ' event') + '">' + (w.kind === 'class' ? 'CLASS' : 'EVENT') + '</span>' + '</span><div><strong>' + (w.kind === 'class' && safeUrl(w.url) !== '#' ? '<a class="sf-link" href="' + esc(safeUrl(w.url)) + '" target="_blank" rel="noopener">' + esc(String(w.name || '').replace(/^Class:\s*/, '')) + '</a>' : esc(w.name)) + '</strong>' + (w.place ? ' <span class="place">· ' + esc(w.place) + '</span>' : '') + '</div></li>').join('') + '</ul></div>';
+          '<span class="sf-tag-slot">' + '<span class="sf-tag' + (w.kind === 'class' ? '' : ' event') + '">' + (w.kind === 'class' ? 'CLASS' : 'EVENT') + '</span>' + '</span><div><strong>' + (w.kind === 'class' && safeUrl(w.url) !== '#' ? '<a class="sf-link" href="' + esc(safeUrl(w.url)) + '" target="_blank" rel="noopener">' + esc(String(w.name || '').replace(/^Class:\s*/, '')) + '</a>' : esc(w.name)) + '</strong>' + (w.place ? ' <span class="place">· ' + esc(w.place) + '</span>' : '') + (w.note ? '<div class="sf-note-line">' + esc(w.note) + '</div>' : '') + '</div></li>').join('') + '</ul></div>';
       }
-      h += '<div class="sf-foot">Researched and compiled daily with Claude. Check specs with the vendor before you buy.</div>';
+      h += '<div class="sf-foot">Compiled each morning with Claude from other people’s announcements. Check specs with the vendor before you buy.</div>';
       box.innerHTML = h;
       const o = document.getElementById('sfOlder'), n = document.getElementById('sfNewer');
-      if (o) o.onclick = () => { if (idx < issues.length - 1) { idx++; jumpNote = ''; render(); } };
-      if (n) n.onclick = () => { if (idx > 0) { idx--; jumpNote = ''; render(); } };
+      // moving to another issue drops the filter — it belonged to the issue you left
+      if (o) o.onclick = () => { if (idx < issues.length - 1) { idx++; jumpNote = ''; issueTag = null; render(); } };
+      if (n) n.onclick = () => { if (idx > 0) { idx--; jumpNote = ''; issueTag = null; render(); } };
       const l = document.getElementById('sfLatest'), dt = document.getElementById('sfDate');
-      if (l) l.onclick = () => { idx = 0; jumpNote = ''; render(); };
+      if (l) l.onclick = () => { idx = 0; jumpNote = ''; issueTag = null; render(); };
       if (dt) dt.onchange = () => jumpTo(dt.value);
     }
+
+    /* #tag chips. Both lists are rebuilt wholesale on every render, so the clicks are delegated
+       to the two containers and wired once. Tapping the tag that is already on clears it, as
+       does the ✕ on the Filtered bar. The chips are real buttons, so the keyboard reaches them. */
+    function wireTags(root, get, set, redraw) {
+      if (!root) return;
+      root.addEventListener('click', function (e) {
+        const chip = e.target.closest ? e.target.closest('.sf-hash') : null;
+        if (chip) {
+          const t = chip.dataset.tag || '';
+          const on = get();
+          set(on && on.toLowerCase() === t.toLowerCase() ? null : t);
+          redraw(); return;
+        }
+        if (e.target.closest && e.target.closest('.sf-filter-x')) { set(null); redraw(); }
+      });
+    }
+    wireTags(box, () => issueTag, v => { issueTag = v; }, render);
+    wireTags(document.getElementById('sfBmItems'), () => vendorTag, v => { vendorTag = v; }, renderVendors);
 
     // Live feed (updated daily by the Signal Flow task); falls back to the
     // copy bundled with the site if the feed can't be reached.
@@ -512,10 +557,14 @@
     const loadVendors = loadJson(VENDORS_URL)
       .catch(() => loadJson('/signal-flow/vendors.json'))
       .then(d => {
+        // One tab per vendor, pushed in the order this file lists them — that order IS the tab
+        // order. "match" is a regex tested against a briefing item's vendor and title; a vendor
+        // flagged "direct" ignores it and shows only its own entries. Only "vendors" is walked,
+        // so top-level keys such as tag_guide are never treated as a vendor.
         (d.vendors || []).forEach(v => {
+          if (!v || !v.key) return;
           vendorData[v.key] = v;
-          // A vendor that isn't built in gets its own tab: give it "label" (and optionally "match", a regex tested against item vendor/title) in vendors.json.
-          if (!VENDORS.some(x => x.key === v.key) && (v.items || []).length) {
+          if (!VENDORS.some(x => x.key === v.key)) {
             let re = null; try { re = v.match ? new RegExp(v.match, 'i') : null; } catch (e) {}
             VENDORS.push({ key: v.key, label: String(v.label || v.key).toUpperCase(), test: it => !!re && (re.test(it.vendor || '') || re.test(it.title || '')) });
           }
