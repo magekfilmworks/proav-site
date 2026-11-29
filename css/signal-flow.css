@@ -622,9 +622,21 @@ section.sf-page {
    One neutral chip for every category. The feed's list grows on its own, so
    nothing here is keyed to a particular category name or colour; the amber,
    cyan and graphite segment chips stay for the beat fallback. */
+/* Every card label carries the same 1px edge so a coloured category pill, a grey one
+   and a beat fallback are all the same height. Scoped to .sf-item: components.css and
+   the front page's segment chips are untouched. */
+.sf-item .segment-chip {
+  border: 1px solid transparent;
+}
+
 .sf-cat {
+  /* The grey pill: what a category gets when tag_guide.category_colors has no entry
+     for its label, or vendors.json never loaded. A coloured pill overrides all three
+     of these inline. The transparent border is here so a coloured pill, which adds a
+     1px border, is exactly the same size as a grey one. */
   background: rgba(245,245,240,0.10);
   color: var(--signal-white);
+  border: 1px solid transparent;
   text-transform: uppercase;
 }
 

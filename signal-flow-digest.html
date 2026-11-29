@@ -432,8 +432,9 @@
          particular name. */
       const b = BEATS[beatOf(it)] || BEATS.field;
       const cat = (typeof it.category === 'string' && it.category.trim()) ? it.category.trim() : '';
+      const cs = cat ? catStyle(cat) : '';
       const label = cat
-        ? '<span class="segment-chip sf-cat">' + esc(cat) + '</span>'
+        ? '<span class="segment-chip sf-cat"' + (cs ? ' style="' + cs + '"' : '') + '>' + esc(cat) + '</span>'
         : '<span class="segment-chip ' + b.seg + '">' + b.label + '</span>';
       let h = '<article class="sf-item tile"><div class="sf-chips">' + label +
         (when ? '<span class="sf-when">' + esc(when) + '</span>' : '') +
@@ -474,6 +475,26 @@
     let tabsOpen = false;
     let vendorData = {}, activeVendor = null;
     const keyOf = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+    /* CATEGORY COLOURS. tag_guide.category_colors in vendors.json maps a category label
+       to a hex. §4 still holds — tag_guide is never rendered and never walked as a
+       vendor; this reads one map out of it, nothing more.
+       The feed's string NEVER reaches CSS. It is matched against a strict hex pattern
+       and rebuilt from parsed integers, so a hostile value cannot carry a declaration
+       into the style attribute. Anything that fails the pattern, or a label the map
+       does not know, keeps the grey pill. */
+    let catColors = {};
+    function catStyle(label) {
+      const hex = catColors[label];
+      if (typeof hex !== 'string') return '';
+      const m = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.exec(hex.trim());
+      if (!m) return '';
+      let h = m[1];
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
+      const rgb = r + ',' + g + ',' + b;
+      return 'color:rgb(' + rgb + ');background:rgba(' + rgb + ',0.14);border-color:rgba(' + rgb + ',0.35)';
+    }
 
     // The live #tag filter in each of the two lists. null = off.
     let vendorTag = null, issueTag = null;
@@ -679,6 +700,9 @@
     const loadVendors = loadJson(VENDORS_URL)
       .catch(() => loadJson('/signal-flow/vendors.json'))
       .then(d => {
+        // The category colour map. Read, never rendered, and never walked as a vendor.
+        const cc = d && d.tag_guide && d.tag_guide.category_colors;
+        if (cc && typeof cc === 'object') catColors = cc;
         // One tab per vendor, pushed in the order this file lists them — that order IS the tab
         // order. "match" is a regex tested against a briefing item's vendor and title; a vendor
         // flagged "direct" ignores it and shows only its own entries. Only "vendors" is walked,
@@ -696,7 +720,14 @@
     loadJson(FEED_URL)
       .catch(() => loadJson('/signal-flow/issues.json'))
       .then(d => { issues = (d.issues || []).slice().sort((a, b) => a.date < b.date ? 1 : -1); render(); return loadVendors; })
-      .then(() => renderVendors())
+      .then(() => {
+        renderVendors();
+        /* The briefing drew before vendors.json resolved, so its category pills were
+           still grey. Now the colour map is in, draw it once more. Guarded on the map
+           actually arriving, so a failed vendors fetch costs nothing and the pills
+           simply stay grey. */
+        if (Object.keys(catColors).length) render();
+      })
       .catch(() => { box.innerHTML = '<p class="sf-empty">Signal Flow Digest is unavailable right now.</p>'; });
   })();
 </script>
