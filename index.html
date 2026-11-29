@@ -237,15 +237,14 @@
     </svg>
   </div>
   <div class="hero-lockup">
-    <!-- PODCAST. Each letter is its own span in a space-between row, so the word spreads to
-         exactly the width of its box however the font measures — Arial here, something else on a
-         machine without it, same width either way. The box is a share of .hero-lockup, which is
-         sized by the tagline's text, so PODCAST, the tagline and the signal rule below all end on
-         the same edge at every screen size. Drawn as text rather than swapped in from the brand
-         pack's svg because the wordmark above carries the colour cycle and the masked clip. -->
+    <!-- PROAV, the signal line, PODCAST, then the segments. PODCAST came out in v285 and
+         went back in v287 — temporary, pending George's call. Each letter is its own span
+         in a space-between row, so the word spreads to exactly the width of its box
+         however the font measures. The lockup's width is set by fitLockup() above: the
+         wider of PROAV's ink and the tagline's text. -->
+    <div class="signal-line-css" aria-hidden="true"></div>
     <div class="hero-podcast" aria-hidden="true"><span>P</span><span>O</span><span>D</span><span>C</span><span>A</span><span>S</span><span>T</span></div>
     <div class="hero-tagline">Mainstage &middot; Backstage &middot; Cloud</div>
-    <div class="signal-line-css" aria-hidden="true"></div>
   </div>
   <p class="hero-hook">
     Real Conversations, real crews, real gear — from the rig on stage to the
@@ -625,6 +624,52 @@
 </footer>
 
 <script>
+  /* HERO LOCKUP WIDTH. The signal rule and PODCAST end on the same edge as PROAV's V.
+     It has to be measured rather than set as a percentage: the wordmark's svg box runs
+     the full column while the letters fill only part of it, and how much depends on
+     whether Impact actually loaded on this machine. Measured 45.2% at 1440px and 44.2%
+     at 390px on one box alone, so a fixed number is wrong somewhere by design.
+     Writes --lock-w; css/home.css falls back to fit-content when this never runs. */
+  (function () {
+    const lock = document.querySelector('.hero-lockup');
+    const ink = document.querySelector('.hero-word svg text');
+    if (!lock || !ink || !ink.getBoundingClientRect) return;
+    const tag = lock.querySelector('.hero-tagline');
+    let frame = 0;
+    // The tagline's own text extent, measured with a Range so the container's width
+    // doesn't decide the answer. At 390px "Mainstage · Backstage · Cloud" is WIDER than
+    // PROAV's letters, so the line has to run to the tag, not to the wordmark.
+    function tagWidth() {
+      if (!tag || !document.createRange) return 0;
+      try {
+        const r = document.createRange();
+        r.selectNodeContents(tag);
+        return r.getBoundingClientRect().width;
+      } catch (e) { return 0; }
+    }
+    function fitLockup() {
+      // Measure to the V's RIGHT EDGE from the lockup's own left edge, not the ink's
+      // width: the lockup starts ~6px right of where the svg's ink does, so using the
+      // width alone overhung the wordmark by exactly that much.
+      const lockLeft = lock.getBoundingClientRect().left;
+      const toTheV = ink.getBoundingClientRect().right - lockLeft;
+      const w = Math.max(toTheV, tagWidth());
+      if (w > 0) lock.style.setProperty('--lock-w', Math.round(w) + 'px');
+    }
+    function schedule() { cancelAnimationFrame(frame); frame = requestAnimationFrame(fitLockup); }
+    fitLockup();
+    addEventListener('resize', schedule);
+    /* The first run happens before the wordmark has its final width, and fonts.ready can
+       resolve before the svg has re-laid out — measured: it set 629 and stayed there when
+       the settled answer was 623. So watch the wordmark itself and refit whenever its box
+       changes, which covers the font swap, zoom and an orientation change alike. */
+    if (window.ResizeObserver) {
+      const wordEl = document.querySelector('.hero-word');
+      if (wordEl) new ResizeObserver(schedule).observe(wordEl);
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule).catch(function () {});
+  })();
+
   const revealEls = document.querySelectorAll('.reveal');
   const io = new IntersectionObserver((entries) => {
     entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
