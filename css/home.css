@@ -1150,7 +1150,7 @@
 }
 
 /* ═══ THE 4K SHOW CALL, IN THE EPISODES SECTION ═════════════════════════════════════════
-   A poster for showcaller.html — the hero's cue stack laid out as a flat 3840x2160 broadcast
+   A poster for showcall.html — the hero's cue stack laid out as a flat 3840x2160 broadcast
    frame. The poster is a still; the show runs in the overlay, or at /showcall on its own.
    It sits on its own row under the episode and the listen slot, full width, because a 4K
    frame deserves the whole column rather than half of one. `order` rather than moved markup,

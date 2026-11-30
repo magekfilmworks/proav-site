@@ -29,8 +29,8 @@ frontend:
     baseDirectory: /
     files:
       - 'index.html'
+      - 'recordings.html'
       - 'showcall.html'
-      - 'showcaller.html'
       - 'compare.html'
       - 'contact.html'
       - 'signal-flow-digest.html'

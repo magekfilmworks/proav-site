@@ -78,7 +78,7 @@
       <a href="#guests">Who's On</a>
       <a href="#listen">Listen</a>
       <a href="#watch">Episodes</a>
-      <a href="/showcall">Showcall</a>
+      <a href="/recordings">Recordings</a>
       <a href="#merch">Merch</a>
       <a href="/signal-flow-digest.html">Signal Flow Digest</a>
       <a href="/contact">Contact</a>
@@ -116,7 +116,7 @@
   <a href="#guests">Who's On</a>
   <a href="#listen">Listen</a>
   <a href="#watch">Episodes</a>
-  <a href="/showcall">Showcall</a>
+  <a href="/recordings">Recordings</a>
   <a href="#merch">Merch</a>
   <a href="/signal-flow-digest.html">Signal Flow Digest</a>
   <a href="/contact">Contact</a>
@@ -448,7 +448,7 @@
        the front page leads with. Today there is one real video, so one shows. -->
   <div class="watch-pair">
   <div class="watch-grid">
-  <!-- THE SHOW CALL, 4K. The poster is a still; the show runs in showcaller.html, which also
+  <!-- THE SHOW CALL, 4K. The poster is a still; the show runs in showcall.html, which also
        stands on its own at /showcall. Clicking opens it in the overlay. -->
   <div class="video-card showcall-card reveal">
     <div class="watch-segments" aria-hidden="true">
@@ -500,13 +500,13 @@
 
   <!-- The way off the front page and into the library. -->
   <div class="watch-seeall reveal">
-    <a href="/showcall" class="btn btn-secondary">See all videos</a>
+    <a href="/recordings" class="btn btn-secondary">See all videos</a>
   </div>
 
 </section>
 
 <!-- THE 4K SHOW CALL, FULL SCREEN. Built like the video modal beside it, but it frames
-     showcaller.html rather than YouTube. The iframe is only given its src on open and has it
+     showcall.html rather than YouTube. The iframe is only given its src on open and has it
      taken away on close, so the show never runs behind a closed overlay.
      IT IS A DIRECT CHILD OF BODY, AND THAT MATTERS. The cue dims `body > section`, and a
      filter applies to an element's whole subtree with no way for a descendant to opt out —
@@ -925,7 +925,7 @@
   // layer, no scroll lock, nothing covering the document.
   // ═══ WHICH SHOW THE WINDOW HOLDS ════════════════════════════════════════════════════
   // 'video' — the rendered file. Native fullscreen on iOS, a scrub bar, one asset.
-  // 'frame' — the live DOM stage in showcaller.html, exactly as it shipped in v244.
+  // 'frame' — the live DOM stage in showcall.html, exactly as it shipped in v244.
   // Both are wired. Change this one word to step back; nothing else has to move.
   var SHOWCALL_SOURCE = 'video';
 
@@ -1188,7 +1188,7 @@
     } else {
       vid && (vid.hidden = true);
       frame.hidden = false;
-      frame.src = 'showcaller.html';
+      frame.src = 'showcall.html';
       modal.classList.add('open');
       scFlip(modal, from, false);
     }
@@ -1415,6 +1415,7 @@
       });
 
       // static entry for the Contact page, since it's a separate document
+      index.push({ cat: 'Page', title: 'Recordings', snippet: 'Demos, show calls and Cue to Cue in 20 — the full video library.', href: '/recordings' });
       index.push({ cat: 'Page', title: 'Signal Flow Digest', snippet: 'A digest of live production and ProAV news.', href: '/signal-flow-digest.html' });
       index.push({ cat: 'Page', title: 'Contact', snippet: 'Guest pitches, sponsor inquiries, and general contact.', href: '/contact' });
 
@@ -1859,7 +1860,7 @@
           dates: 'TRT 00:04:31',
           title: 'Play and experience the show call cues',
           meta:  '3840 \u00d7 2160',
-          href:  'showcaller.html',
+          href:  'showcall.html',
           overlay: true }
       ];
 
