@@ -534,7 +534,18 @@
      box. When this carried its own copy of the gutter instead, the P in PODCAST sat 14px left of
      the P in PROAV. */
   margin-left: var(--col-left);
-  width: fit-content;
+  /* Width is PROAV's INK, so the rule and PODCAST end on the same edge as the V. Before
+     this the lockup was sized by the tagline's text and stopped ~200px short of it.
+     --lock-w is measured from the rendered wordmark by fitLockup() in index.html and
+     cannot be a fixed percentage: how much of the svg box the letters fill depends on
+     whether Impact actually loaded, which differs by machine. fit-content is the
+     fallback for no-JS, which is the old behaviour and still looks deliberate. */
+  width: var(--lock-w, fit-content);
+  /* The gap down to the hook paragraph. It used to come from the signal rule's own
+     25px bottom margin because the rule was the last child; the tagline is last now
+     and has none, so the hook sat straight under it. Putting it on the lockup means
+     it survives the next reorder. */
+  margin-bottom: 26px;
   max-width: calc(100% - var(--col-left) - var(--col-right));
   font-size: clamp(15px, 1.2vw, 18px);
   --track: 0.35em;
@@ -622,7 +633,10 @@
      than spaced by a fixed em value that would only land on one particular font. */
   display: flex;
   justify-content: space-between;
-  width: calc(100% - var(--track));
+  /* Full lockup width, same as the signal line above it. space-between puts the gaps
+     BETWEEN the letters and none after the last one, so there is no trailing track to
+     subtract — the old calc(100% - var(--track)) left the T 6px short of the line. */
+  width: 100%;
   margin: 4px 0 2px;
   font-family: Arial, Helvetica, var(--font-body), sans-serif;
   font-weight: 700;
@@ -635,7 +649,11 @@
    font-size the element using it has, so sizing the row itself made its width calc subtract a
    45px em instead of the lockup's 18px one and the right edge landed 9px short of the rule. */
 .hero-podcast span {
-  font-size: 2.6em;
+  /* 2.6em until v284. PODCAST sits under the signal line as the secondary half of the
+     lockup, so it is deliberately lighter than PROAV rather than matching it. The row
+     still spans PROAV's ink, so dropping the size opens the tracking instead of pulling
+     the right edge in — the alignment holds. One number to change if it wants to move. */
+  font-size: 1.7em;
 }
 
 
@@ -660,13 +678,41 @@
 
 /* signal */
 .signal-line-css {
-  width: calc(100% - var(--track));
+  /* Full lockup width. It used to subtract --track, which was there to stop PODCAST's
+     trailing letter-space pushing the row past the rule; PODCAST left the header in
+     v285, so that subtraction was only holding the line 2px short of the tagline. */
+  width: 100%;
   height: 3px;
-  margin: 17px 0 25px;
+  /* the rule now sits between PROAV and PODCAST, so the gap above it closes to the
+     wordmark and the gap below opens to the word — it used to sit last, under the tagline */
+  margin: 10px 0 12px;
   border-radius: 2px;
-  background: var(--signal-gradient);
-  background-size: 220% 100%;
-  animation: heroSignalSweep 4s ease-in-out infinite;
+  /* The separator between PROAV and PODCAST, and the one piece of the header that moves.
+     It used to wash back and forth — background-position 100% → 0% → 100%, ease-in-out —
+     which reads as a shimmer. Signal only ever goes one way, so this runs one way: a
+     repeating amber → white → cyan → white → amber band translated by exactly one period,
+     at a constant rate, so it loops with no seam and no pause at the ends. */
+  position: relative;
+  overflow: hidden;
+  background: none;
+}
+
+.signal-line-css::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  /* 200% wide, one colour period every 50% of itself — so one period is exactly the
+     width of the line, and translating -50% lands on an identical frame. */
+  width: 200%;
+  background-image: repeating-linear-gradient(90deg,
+    var(--tungsten-amber) 0%,
+    var(--signal-white) 12.5%,
+    var(--data-cyan) 25%,
+    var(--signal-white) 37.5%,
+    var(--tungsten-amber) 50%);
+  animation: heroSignalSweep 5s linear infinite;
 }
 
 /* show */
@@ -954,9 +1000,9 @@
 }
 
 @keyframes heroSignalSweep {
-  0% { background-position: 100% 0; }
-  50% { background-position: 0% 0; }
-  100% { background-position: 100% 0; }
+  /* one period of the repeating band, in one direction, constant rate */
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
 }
 
 @media (max-width: 1024px) {
@@ -982,6 +1028,14 @@
   .hero-lockup {
     --track: 0.1em;
     font-size: clamp(12px, 3.9vw, 16px);
+  }
+
+  /* PODCAST has to shrink here to keep the look it has on a desktop. The line is much
+     shorter on a phone — it runs to the tagline, not to PROAV's ink — so the same letter
+     size fills far more of it: measured, the letters took 47% of the line at 390px
+     against 23% at 1440px, which is why it read crammed. 0.83em puts it back to 23%. */
+  .hero-podcast span {
+    font-size: 0.83em;
   }
 
   .hero-tagline {
@@ -1050,10 +1104,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* signal */
-  .signal-line-css {
+  /* signal — the travel now lives on ::before, so that is what has to be stopped. The
+     line stays, it just doesn't move: a plain amber → white → cyan across its width. */
+  .signal-line-css::before {
     animation: none;
-    background-position: 0 0;
+    width: 100%;
+    background-image: var(--signal-gradient);
   }
 
   /* hero */
@@ -1094,7 +1150,7 @@
 }
 
 /* ═══ THE 4K SHOW CALL, IN THE EPISODES SECTION ═════════════════════════════════════════
-   A poster for showcaller.html — the hero's cue stack laid out as a flat 3840x2160 broadcast
+   A poster for showcall.html — the hero's cue stack laid out as a flat 3840x2160 broadcast
    frame. The poster is a still; the show runs in the overlay, or at /showcall on its own.
    It sits on its own row under the episode and the listen slot, full width, because a 4K
    frame deserves the whole column rather than half of one. `order` rather than moved markup,

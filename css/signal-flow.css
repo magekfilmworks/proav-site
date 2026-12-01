@@ -1,4 +1,4 @@
-/* Signal Flow Daily — the briefing, vendor tabs and tiles. */
+/* Signal Flow Digest — the briefing, vendor tabs and tiles. */
 
 /* * */
 .sf-items > * {
@@ -12,6 +12,18 @@
   line-height: 1.75;
   color: var(--text-soft);
   margin: 0 0 28px;
+}
+
+/* SAYS WHAT IT IS, quietly. Sits under the lede in the same grey as the vendor note, a step
+   down from it: the page is a digest of other people's reporting and should not be mistaken
+   for a newsroom, but the admission is a footnote, not a headline. */
+.sf-disclosure {
+  margin-top: 10px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.7;
+  letter-spacing: .02em;
+  color: var(--graphite-light);
 }
 
 .sf-issue {
@@ -463,7 +475,7 @@
   }
 }
 
-/* page: Signal Flow Daily lives on its own page, so clear the fixed nav */
+/* page: Signal Flow Digest lives on its own page, so clear the fixed nav */
 section.sf-page {
   padding-top: 148px;
 }
@@ -485,4 +497,242 @@ section.sf-page {
 /* the "place" line under each Coming Up entry */
 .sf-coming .place {
   color: var(--graphite-light);
+}
+
+/* #tags on a card. Quiet outline chips: same family as the status chip, smaller and lower
+   contrast, so they read as metadata and never compete with the orange category chip. */
+.sf-tagrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 14px;
+}
+
+.sf-hash {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1;
+  padding: 5px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border-quiet);
+  background: transparent;
+  color: var(--graphite-light);
+  opacity: 0.78;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+
+.sf-hash:hover {
+  opacity: 1;
+  border-color: var(--signal-white);
+  color: var(--signal-white);
+}
+
+.sf-hash:focus-visible,
+.sf-filter-x:focus-visible {
+  outline: 2px solid var(--tungsten-amber);
+  outline-offset: 2px;
+}
+
+/* the "Filtered: #tag ✕" bar above a filtered list */
+.sf-filterbar {
+  grid-column: span 12;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--tungsten-amber);
+}
+
+.sf-filter-x {
+  font: inherit;
+  line-height: 1;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--tungsten-amber);
+  background: transparent;
+  color: var(--tungsten-amber);
+  cursor: pointer;
+}
+
+/* an empty filtered list still has to span the grid */
+.sf-items > .sf-empty {
+  grid-column: span 12;
+}
+
+/* the optional note under a Coming Up entry — a class's price and length live here */
+.sf-coming .sf-note-line {
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--graphite-light);
+}
+
+/* ── Mobile vendor tabs: five, then "More" ─────────────────────────────────────
+   Eleven tabs will not sit on a phone in one row, and a horizontally scrolling
+   row hides tabs behind a gesture nobody is told about. So below 640px the first
+   five show with a More button, and the rest drop in underneath. */
+.sf-tabs-panel {
+  margin-top: -8px;
+}
+
+.sf-tabs-panel[hidden] {
+  display: none;
+}
+
+/* The More button is a tab in shape only — a dashed edge and a chevron mark it as
+   a control rather than a vendor, so it is not mistaken for a twelfth tab. */
+.sf-tab-more {
+  border-style: dashed;
+  color: var(--signal-white);
+}
+
+.sf-tab-more::after {
+  content: " \25BE";
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.sf-tab-more[aria-expanded="true"]::after {
+  transform: rotate(180deg);
+}
+
+.sf-tab-more[aria-expanded="true"] {
+  border-color: var(--tungsten-amber);
+  color: var(--tungsten-amber);
+}
+
+.sf-tab:focus-visible {
+  outline: 2px solid var(--tungsten-amber);
+  outline-offset: 2px;
+}
+
+@media (max-width: 640px) {
+  /* a thumb needs 44px; the desktop tab is 32px tall */
+  .sf-tab {
+    min-height: 44px;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+}
+
+/* ── v5: the card's category label ────────────────────────────────────────────
+   One neutral chip for every category. The feed's list grows on its own, so
+   nothing here is keyed to a particular category name or colour; the amber,
+   cyan and graphite segment chips stay for the beat fallback. */
+/* Every card label carries the same 1px edge so a coloured category pill, a grey one
+   and a beat fallback are all the same height. Scoped to .sf-item: components.css and
+   the front page's segment chips are untouched. */
+.sf-item .segment-chip {
+  border: 1px solid transparent;
+}
+
+.sf-cat {
+  /* The grey pill: what a category gets when tag_guide.category_colors has no entry
+     for its label, or vendors.json never loaded. A coloured pill overrides all three
+     of these inline. The transparent border is here so a coloured pill, which adds a
+     1px border, is exactly the same size as a grey one. */
+  background: rgba(245,245,240,0.10);
+  color: var(--signal-white);
+  border: 1px solid transparent;
+  text-transform: uppercase;
+}
+
+/* ── v5: "About <vendor>" ─────────────────────────────────────────────────── */
+.sf-learn {
+  margin: 0 0 18px;
+}
+
+.sf-learn[hidden] {
+  display: none;
+}
+
+.sf-learn-btn {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border-quiet);
+  background: transparent;
+  color: var(--graphite-light);
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.sf-learn-btn:hover {
+  border-color: var(--data-cyan);
+  color: var(--data-cyan);
+}
+
+.sf-learn-btn:focus-visible,
+.sf-dialog-close:focus-visible,
+.sf-dialog-links a:focus-visible {
+  outline: 2px solid var(--tungsten-amber);
+  outline-offset: 2px;
+}
+
+.sf-dialog {
+  width: min(520px, calc(100vw - 32px));
+  padding: 26px 26px 22px;
+  border: 1px solid var(--border-quiet);
+  border-radius: 10px;
+  background: var(--stage-black-raised, #131316);
+  color: var(--text-soft, #d8d8dc);
+}
+
+.sf-dialog::backdrop {
+  background: rgba(0,0,0,0.72);
+}
+
+.sf-dialog-title {
+  margin: 0 0 10px;
+  font-size: 18px;
+  color: var(--signal-white);
+}
+
+.sf-dialog-sum {
+  margin: 0 0 16px;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.sf-dialog-links {
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sf-dialog-links a {
+  font-size: 14px;
+  color: var(--data-cyan);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(42,217,236,0.35);
+}
+
+.sf-dialog-close {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid var(--border-quiet);
+  background: transparent;
+  color: var(--signal-white);
+  cursor: pointer;
+}
+
+/* the page behind a modal must not scroll */
+.sf-noscroll,
+.sf-noscroll body {
+  overflow: hidden;
 }

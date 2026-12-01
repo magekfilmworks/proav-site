@@ -1,6 +1,70 @@
 {
-  "updated": "2026-11-19",
+  "updated": "2026-11-28",
   "vendors": [
+    {
+      "key": "adobe",
+      "label": "Adobe",
+      "match": "adobe|premiere ?pro|after effects|firefly",
+      "newsroom": [
+        "https://blog.adobe.com/en/topics/video",
+        "https://blog.adobe.com/en/topics/3d-ar-vr"
+      ],
+      "direct": true,
+      "items": [
+        {
+          "id": "adobe-premiere-max-2026",
+          "beat": "field",
+          "title": "Premiere: Color Mode and generative tools from MAX 2026",
+          "vendor": "Adobe",
+          "date": "2026-11-10",
+          "when": "Nov 10, 2026",
+          "brief": "Premiere gets Color Mode, in-timeline generative media and audio clean-up tools.",
+          "status_label": "MAX 2026",
+          "tags": [
+            "premierepro",
+            "editing",
+            "ai",
+            "software"
+          ],
+          "what": "Adobe lists Color Mode as generally available in Premiere. Generative Media (Generate Video, Sound Effects, Soundscape, Music) is in the timeline using Firefly and partner models, with Enhance Audio, Separate Crosstalk and Separate Sound Source. Generative Remove and an AI Assistant are in beta.",
+          "why": "Grading, audio clean-up and generative fills inside the edit timeline change how fast post can turn around event content.",
+          "watch": "Adobe says MCP integrations come to Creative Cloud customers in early 2027; versions, pricing and exact dates for these Premiere features are not stated.",
+          "sources": [
+            {
+              "label": "Adobe Blog",
+              "url": "https://blog.adobe.com/en/publish/2026/11/10/explore-new-ways-create-across-creative-cloud-adobe-firefly-while-advancing-craft-precision-choice-control"
+            }
+          ],
+          "category": "Editing"
+        },
+        {
+          "id": "adobe-premiere-mobile-firefly-music",
+          "beat": "field",
+          "title": "Premiere mobile adds licensed music; Firefly expands",
+          "vendor": "Adobe",
+          "date": "2026-11-10",
+          "when": "Nov 10, 2026",
+          "brief": "Licensed UMG and WMG tracks arrive in Premiere mobile on iPhone; Android is coming soon.",
+          "status_label": "iPhone now",
+          "tags": [
+            "premierepro",
+            "editing",
+            "ai"
+          ],
+          "what": "Adobe says hundreds of thousands of licensed UMG and WMG tracks are available in Premiere mobile on iPhone, for personal, non-commercial videos; commercial projects use Adobe Stock Audio. A Premiere mobile AI Assistant is in private beta, and Firefly video and image features are in beta.",
+          "why": "This is the mobile app, not desktop Premiere Pro, so it matters for quick social cuts rather than broadcast timelines.",
+          "watch": "Android availability, Quick Cut timing and Premiere mobile pricing are not stated.",
+          "sources": [
+            {
+              "label": "Adobe Blog",
+              "url": "https://blog.adobe.com/en/publish/2026/11/10/adobe-firefly-premiere-mobile-ways-create-videos-edit-content-perfect-soundtrack-stories"
+            }
+          ],
+          "category": "Editing"
+        }
+      ],
+      "owner_note": "Owner rule: on every Adobe item that is about Premiere Pro (new features, releases, workflows, integrations), add \"tags\": [\"premierepro\"] to that item. Items not about Premiere Pro get no tag. Pull only Adobe's own blog posts (blog.adobe.com), dated, never trade coverage. Keep this field unchanged. ALSO tag every item with topic tags from top-level \"tag_guide\" in this file (read it every run), based on what the post is about."
+    },
     {
       "key": "blackmagic",
       "label": "Blackmagic",
@@ -26,7 +90,11 @@
             }
           ],
           "spec": "108 MEMS microphones · 7th order · single USB-C · US$1,909 (kit US$2,405)",
-          "what": "Blackmagic Design lists it as the world's first 7th order ambisonic microphone, with 108 MEMS microphones and a built-in spatial encoder, connecting over a single USB-C cable. The kit adds a windshield and a locking USB-C cable. MSRP excludes sales tax and shipping."
+          "what": "Blackmagic Design lists it as the world's first 7th order ambisonic microphone, with 108 MEMS microphones and a built-in spatial encoder, connecting over a single USB-C cable. The kit adds a windshield and a locking USB-C cable. MSRP excludes sales tax and shipping.",
+          "tags": [
+            "audio"
+          ],
+          "category": "Audio"
         },
         {
           "id": "blackmagic-ultrastudio-express-hd",
@@ -44,7 +112,12 @@
             }
           ],
           "spec": "3G-SDI, HDMI, analog · ref in · RS-422 · up to 1080p60, 10-bit · US$639",
-          "what": "Blackmagic Design lists UltraStudio Express HD with 3G-SDI, HDMI and analog connections, video reference and RS-422 remote control, and dual SDI outputs that can switch to fill and key. It connects to Mac, Windows or Linux over USB4 or Thunderbolt 4 and draws power from the connection. MSRP excludes sales tax and shipping."
+          "what": "Blackmagic Design lists UltraStudio Express HD with 3G-SDI, HDMI and analog connections, video reference and RS-422 remote control, and dual SDI outputs that can switch to fill and key. It connects to Mac, Windows or Linux over USB4 or Thunderbolt 4 and draws power from the connection. MSRP excludes sales tax and shipping.",
+          "tags": [
+            "capture",
+            "playback"
+          ],
+          "category": "Capture / Playback"
         },
         {
           "id": "blackmagic-fusion-studio-21-1-2",
@@ -62,7 +135,12 @@
             }
           ],
           "spec": "OGraf up to 4x faster · select and multi-select template controls · Linux OGraf and Lottie",
-          "what": "Blackmagic Design's release notes list up to 4x faster OGraf playback, support for select and multi-select template controls, OGraf templates that adapt to aspect ratio, and OGraf and Lottie graphics support on Linux. They also add custom clip input and output labels for OpenFX."
+          "what": "Blackmagic Design's release notes list up to 4x faster OGraf playback, support for select and multi-select template controls, OGraf templates that adapt to aspect ratio, and OGraf and Lottie graphics support on Linux. They also add custom clip input and output labels for OpenFX.",
+          "tags": [
+            "graphics",
+            "software"
+          ],
+          "category": "Motion Graphics"
         },
         {
           "id": "blackmagic-ethernet-switch-820",
@@ -80,7 +158,11 @@
             }
           ],
           "spec": "8x 100G QSFP · 2x 10G · 2 PTP clock ports · NMOS control port · redundant PSU · US$2,525",
-          "what": "Blackmagic Design lists the Ethernet Switch 820 with eight 100G QSFP ports, two 10G ports, two redundant PTP clock ports, a dedicated NMOS control port and a separate management port, with dual redundant power supplies. It offers basic SMPTE 2110 routing with simple router control. MSRP includes duties and excludes sales tax and shipping."
+          "what": "Blackmagic Design lists the Ethernet Switch 820 with eight 100G QSFP ports, two 10G ports, two redundant PTP clock ports, a dedicated NMOS control port and a separate management port, with dual redundant power supplies. It offers basic SMPTE 2110 routing with simple router control. MSRP includes duties and excludes sales tax and shipping.",
+          "tags": [
+            "avoip"
+          ],
+          "category": "AV over IP"
         },
         {
           "id": "davinci-resolve-21-1",
@@ -98,10 +180,247 @@
             }
           ],
           "spec": "Announced at IBC 2026",
-          "what": "Blackmagic Design announced DaVinci Resolve 21.1 at IBC 2026. It adds AI assistant integration, expanded camera support on the Photo page, more than 25 new Krokodove tools for Fusion's 3D and shape toolkit, and over 100 new tools and controls for editing and color grading."
+          "what": "Blackmagic Design announced DaVinci Resolve 21.1 at IBC 2026. It adds AI assistant integration, expanded camera support on the Photo page, more than 25 new Krokodove tools for Fusion's 3D and shape toolkit, and over 100 new tools and controls for editing and color grading.",
+          "tags": [
+            "editing",
+            "software"
+          ],
+          "category": "Editing"
         }
       ],
-      "direct": true
+      "direct": true,
+      "owner_note": "ALSO tag every item with topic tags from top-level \"tag_guide\" in this file (read it every run), based on what the post is about. CATEGORY RULES (owner): Fusion gets \"Motion Graphics\"; DaVinci Resolve gets \"Editing\"; ATEM gets \"Broadcast Switcher\"; anything UltraStudio gets \"Capture / Playback\" (tags capture and playback)."
+    },
+    {
+      "key": "owc",
+      "label": "OWC",
+      "match": "\\bowc\\b|other world computing",
+      "newsroom": [
+        "https://www.owc.com/blog/archive",
+        "https://www.owc.com/news",
+        "https://www.owc.com/blog/categories/storage"
+      ],
+      "direct": true,
+      "owner_note": "Owner rules (OWC): pull only owc.com pages, dated, never trade coverage. Sources: blog archive, owc.com/news (press releases) and the Storage category. Tags on items: \"owcnews\" for posts from owc.com/news (pull the newest 3 each run); \"owcstorage\" for posts from the Storage category (owc.com/blog/categories/storage); \"OWC\" for posts about a specific named OWC product. An item may carry several tags. OWC blog posts about other companies' gear (cameras, apps) are not pulled. Keep this field unchanged. ALSO tag every item with topic tags from top-level \"tag_guide\" in this file (read it every run), based on what the post is about.",
+      "items": [
+        {
+          "id": "owc-nas-vs-raid",
+          "beat": "replay",
+          "title": "NAS vs. RAID: which does your studio need?",
+          "vendor": "OWC",
+          "date": "2026-11-13",
+          "when": "Nov 13, 2026",
+          "brief": "OWC explainer on choosing between direct-attached RAID and a NAS for a studio.",
+          "status_label": "Explainer",
+          "tags": [
+            "owcstorage",
+            "storage"
+          ],
+          "what": "The post compares direct-attached RAID with NAS and points to the ThunderBay 4 (four SATA bays, Thunderbolt 5), Express 4M2 (four M.2 NVMe slots, USB4), ThunderBlade X12 (Thunderbolt 5, up to 6,600MB/s) and the Jellyfish line for shared storage.",
+          "why": "Useful framing when deciding between per-station RAID and shared storage for a post team.",
+          "watch": "No new product, price or availability stated in the post.",
+          "sources": [
+            {
+              "label": "OWC Blog",
+              "url": "https://www.owc.com/blog/nas-vs-raid-whats-the-difference-and-which-does-your-studio-need"
+            }
+          ],
+          "category": "Storage"
+        },
+        {
+          "id": "owc-inter-bee-2026",
+          "beat": "field",
+          "title": "OWC at Inter BEE 2026",
+          "vendor": "OWC",
+          "date": "2026-11-11",
+          "when": "Nov 11, 2026",
+          "brief": "OWC shows ThunderBay 4 and its card, reader and dock lineup at Inter BEE, Nov 18-20.",
+          "status_label": "Show news",
+          "tags": [
+            "owcnews",
+            "show-news",
+            "storage"
+          ],
+          "what": "OWC is at Inter BEE 2026, Nov 18-20, Makuhari Messe, Japan (Hall 7, Stand 7510). It lists live demos of the Atlas Ultra CFexpress Type B cards, Atlas CFexpress readers, Jellyfish Nomad, ThunderBlade X12, StudioStack, a TB5 Dual 10GbE Network Dock and a TB5 Dock with Dual HDMI.",
+          "why": "A look at OWC's current capture-to-storage lineup for broadcast and production.",
+          "watch": "Price and availability are not stated in the release.",
+          "sources": [
+            {
+              "label": "OWC News",
+              "url": "https://www.owc.com/news/other-world-computing-owc-to-showcase-unprecedented-breadth-and-depth-of-memory-cards-readers-storage-and-connectivity-solutions-at-inter-bee-2026"
+            }
+          ],
+          "category": "Show news"
+        },
+        {
+          "id": "owc-what-is-a-nas",
+          "beat": "replay",
+          "title": "What is a NAS and when does a creative team need one?",
+          "vendor": "OWC",
+          "date": "2026-11-11",
+          "when": "Nov 11, 2026",
+          "brief": "OWC explainer on NAS, with stated capacities for its Jellyfish and Jupiter lines.",
+          "status_label": "Explainer",
+          "tags": [
+            "owcstorage",
+            "storage"
+          ],
+          "what": "The post lists Jellyfish Nomad (up to 64TB NVMe, six 10GbE ports), Studio (up to 128TB SSD or 192TB HDD), Tower (up to 480TB), R24, B24, S24 and XT (up to 300TB all-flash, expandable to 1.5PB), plus Jupiter Mini (up to 120TB) and Callisto (up to 320TB internal).",
+          "why": "A quick reference for shared-storage options when a team outgrows direct-attached drives.",
+          "watch": "No price or availability stated.",
+          "sources": [
+            {
+              "label": "OWC Blog",
+              "url": "https://www.owc.com/blog/what-is-a-nas-and-when-does-your-creative-team-need-it"
+            }
+          ],
+          "category": "Storage"
+        },
+        {
+          "id": "owc-thunderbay-4-tb5",
+          "beat": "replay",
+          "title": "ThunderBay 4 adds Thunderbolt 5 and up to 128TB",
+          "vendor": "OWC",
+          "date": "2026-11-10",
+          "when": "Nov 10, 2026",
+          "brief": "Four-bay Thunderbolt 5 RAID enclosure, up to 128TB raw, from $549.99 empty.",
+          "spec": "Up to 1,268MB/s (HDD), 1,703MB/s (2.5-inch SATA SSD); RAID 5 default; SoftRAID 9",
+          "status_label": "Pre-order",
+          "tags": [
+            "OWC",
+            "owcstorage",
+            "owcnews",
+            "storage"
+          ],
+          "what": "OWC lists the ThunderBay 4 with a Thunderbolt 5 host port and a downstream Thunderbolt 5 port. Raw capacity is up to 128TB, about 96TB usable in the 128TB configuration before formatting. Pre-orders began Nov 10, with shipments expected the week of Nov 16, 2026.",
+          "why": "Fast local RAID for ingest, proxies and show-file archives on laptops and edit stations.",
+          "watch": "Price: $549.99 for the empty enclosure, $1,499.99 for preconfigured systems. OWC showed it at Inter BEE 2026.",
+          "sources": [
+            {
+              "label": "OWC News",
+              "url": "https://www.owc.com/news/other-world-computing-owc-upgrades-owc-thunderbay-4-with-thunderbolt-5-expands-capacity-by-33-with-options-up-to-128tb"
+            },
+            {
+              "label": "OWC",
+              "url": "https://www.owc.com/blog/new-owc-thunderbay-4-adds-thunderbolt-5-and-up-to-128tb-for-streamlined-post-production-photography-workflows"
+            }
+          ],
+          "category": "Storage"
+        },
+        {
+          "id": "owc-express-1m2-80g",
+          "beat": "replay",
+          "title": "Express 1M2 vs. Express 1M2 80G",
+          "vendor": "OWC",
+          "date": "2026-11-02",
+          "when": "Nov 2, 2026",
+          "brief": "OWC compares its 40Gb/s and 80Gb/s USB4 M.2 enclosures.",
+          "spec": "1M2: USB4 40Gb/s, up to 3,863MB/s. 1M2 80G: USB4 80Gb/s, over 6,000MB/s",
+          "status_label": "Explainer",
+          "tags": [
+            "OWC",
+            "owcstorage",
+            "storage"
+          ],
+          "what": "The Express 1M2 takes M.2 2230, 2242 and 2280 blades; the 1M2 80G takes 2242 and 2280 and is built to PCIe Gen4 spec, so a Gen5 blade tops out around 6-7GB/s in it.",
+          "why": "Helps decide whether a faster enclosure is worth it for offload and editing drives.",
+          "watch": "Price and availability are not stated in the post.",
+          "sources": [
+            {
+              "label": "OWC Blog",
+              "url": "https://www.owc.com/blog/owc-express-1m2-vs-express-1m2-80g-when-to-step-up-to-80gb-s"
+            }
+          ],
+          "category": "Storage"
+        },
+        {
+          "id": "owc-profusion-expo-2026",
+          "beat": "field",
+          "title": "OWC at ProFusion Expo 2026",
+          "vendor": "OWC",
+          "date": "2026-11-02",
+          "when": "Nov 2, 2026",
+          "brief": "OWC shows cards, readers, docks and storage at ProFusion Expo, Toronto, Nov 11-12.",
+          "status_label": "Show news",
+          "tags": [
+            "owcnews",
+            "show-news",
+            "storage"
+          ],
+          "what": "OWC exhibits at ProFusion Expo 2026, Nov 11-12, Metro Toronto Convention Centre, Booth 2522, Hall B, including Atlas CFexpress and SD cards and readers, TB5 and USB4 hubs and docks, Envoy portable SSDs, Express 1M2 and 4M2, ThunderBlade X8, ThunderBay 4 and 8, Jellyfish Nomad, SoftRAID 9 Premium and Strada.",
+          "why": "A snapshot of OWC's full production-storage lineup.",
+          "watch": "Price and availability are not stated.",
+          "sources": [
+            {
+              "label": "OWC News",
+              "url": "https://www.owc.com/news/other-world-computing-owc-to-showcase-lineup-of-memory-cards-readers-storage-and-connectivity-solutions-at-profusion-expo-2026"
+            }
+          ],
+          "category": "Show news"
+        }
+      ]
+    },
+    {
+      "key": "imimot",
+      "label": "Imimot",
+      "match": "imimot|mitti",
+      "newsroom": [
+        "https://imimot.com/blog"
+      ],
+      "direct": true,
+      "owner_note": "Owner rule (Imimot): pull imimot's own blog posts only (imimot.com/blog), dated, never trade coverage. Mitti is imimot's video playback software, so EVERY imimot item (Mitti updates, releases, sales and general imimot news) gets \"tags\": [\"mittiplayback\"]. Keep this field unchanged. ALSO tag every item with topic tags from top-level \"tag_guide\" in this file (read it every run), based on what the post is about.",
+      "items": [
+        {
+          "id": "imimot-mitti-3",
+          "beat": "replay",
+          "title": "Mitti 3.0 released",
+          "vendor": "imimot",
+          "date": "2026-11-26",
+          "when": "Nov 26, 2026",
+          "brief": "Mitti 3 adds Playback Groups, a new Blackmagic playout engine and an HTTP REST API.",
+          "status_label": "Mitti 3.0",
+          "tags": [
+            "mittiplayback",
+            "playback",
+            "software"
+          ],
+          "what": "Playback Groups play up to eight Cues at once in three modes, and Cues can be assigned to specific video outputs. A new Blackmagic playout engine adds 10-bit keying on supported hardware and synchronized multiple Blackmagic outputs. Also new: web-based Countdown and Playlist outputs, Audio Countdown, an HTTP REST API, multi-track audio, customizable keyboard shortcuts and portable project bundles.",
+          "why": "Multi-cue playback, synced Blackmagic outputs and an API make Mitti easier to run as a show-control playback node.",
+          "watch": "Holders of a 2026 perpetual license get Mitti 3 free; other upgrade prices are shown per account and are not stated in the post.",
+          "sources": [
+            {
+              "label": "imimot",
+              "url": "https://imimot.com/blog/mitti-3-has-arrived"
+            }
+          ],
+          "category": "Playback"
+        },
+        {
+          "id": "imimot-black-friday-2026",
+          "beat": "field",
+          "title": "Black Friday / Cyber Monday: 30% off",
+          "vendor": "imimot",
+          "date": "2026-11-26",
+          "when": "Nov 26, 2026",
+          "brief": "30% off all imimot products, applied at checkout, ending Dec 1.",
+          "status_label": "Sale to Dec 1",
+          "what": "imimot takes 30% off Mitti perpetual licenses and 30-day rentals, upgrades, extra seats and Vezér perpetual licenses, with no coupon. It ends December 1, 2026 at midnight UTC and cannot be combined with the educational discount.",
+          "why": "A window to buy or upgrade to Mitti 3 at a discount.",
+          "watch": "Sale ends Dec 1, 2026, midnight UTC.",
+          "sources": [
+            {
+              "label": "imimot",
+              "url": "https://imimot.com/blog/black-friday-2026"
+            }
+          ],
+          "tags": [
+            "mittiplayback",
+            "playback",
+            "sale"
+          ],
+          "category": "Sale"
+        }
+      ]
     },
     {
       "key": "barco",
@@ -126,7 +445,8 @@
             }
           ],
           "pinned": true,
-          "status_label": "Pinned"
+          "status_label": "Pinned",
+          "category": "High Resolution Switcher"
         },
         {
           "id": "barco-encore3-10-2",
@@ -139,7 +459,8 @@
               "label": "Barco",
               "url": "https://www.barco.com/en/news/news-insights/live-events/encore3-toolsetv102"
             }
-          ]
+          ],
+          "category": "High Resolution Switcher"
         },
         {
           "id": "barco-qdx-rentex",
@@ -152,7 +473,8 @@
               "label": "Barco",
               "url": "https://www.barco.com/en/news/news-insights/live-events/qdx-rentex"
             }
-          ]
+          ],
+          "category": "Projection"
         },
         {
           "id": "barco-qdx-fuse",
@@ -165,9 +487,11 @@
               "label": "Barco",
               "url": "https://www.barco.com/en/inspiration/news-insights/live-events/qdx-fuse"
             }
-          ]
+          ],
+          "category": "Projection"
         }
-      ]
+      ],
+      "owner_note": "ALSO tag every item with topic tags from top-level \"tag_guide\" in this file (read it every run), based on what the post is about. CATEGORY RULE (owner): anything about ENCORE3 gets category \"High Resolution Switcher\"."
     },
     {
       "key": "analogway",
@@ -194,7 +518,11 @@
               "label": "Product page",
               "url": "https://www.analogway.com/products/tetra"
             }
-          ]
+          ],
+          "tags": [
+            "playback"
+          ],
+          "category": "Playback"
         },
         {
           "id": "analogway-konstanz-powerwall-aquilon-cplus",
@@ -210,7 +538,12 @@
               "label": "Analog Way",
               "url": "https://www.analogway.com/news-center/powerwall-at-germanys-university-of-konstanz"
             }
-          ]
+          ],
+          "tags": [
+            "switching",
+            "deployment"
+          ],
+          "category": "High Resolution Switcher"
         },
         {
           "id": "analogway-mbc-aquilon-rs4-election",
@@ -234,7 +567,12 @@
               "label": "Live Design",
               "url": "https://www.livedesignonline.com/news/korean-broadcaster-mbc-deploys-analog-way-aquilon-rs4-systems-live-countrywide-election"
             }
-          ]
+          ],
+          "tags": [
+            "switching",
+            "deployment"
+          ],
+          "category": "High Resolution Switcher"
         },
         {
           "id": "analogway-aquilon-firmware-6-2",
@@ -253,14 +591,20 @@
               "label": "Analog Way",
               "url": "https://www.analogway.com/news-center/aquilon-firmware-6-2-stereoscopic-3d-and-backup-groups"
             }
-          ]
+          ],
+          "tags": [
+            "switching",
+            "firmware"
+          ],
+          "category": "High Resolution Switcher"
         }
       ],
       "label": "Analog Way",
       "match": "analog ?way|aquilon|livepremier",
       "newsroom": [
         "https://www.analogway.com/news-center"
-      ]
+      ],
+      "owner_note": "ALSO tag every item with topic tags from top-level \"tag_guide\" in this file (read it every run), based on what the post is about. CATEGORY RULES (owner): Aquilon items get category \"High Resolution Switcher\"; CorePlay / CorePlay Tetra items get \"Playback\"; anything about an LED product or LED processing gets \"LED / Processing\"."
     },
     {
       "key": "pixelhue",
@@ -282,7 +626,12 @@
               "label": "Inavate",
               "url": "https://www.inavateonthenet.net/features/article/pixelhue-calls-for-lighter-avoverip-deployments-in-enterprise-retail-and-education"
             }
-          ]
+          ],
+          "tags": [
+            "avoip",
+            "led-processing"
+          ],
+          "category": "AV over IP"
         },
         {
           "id": "pixelhue-pixelflow-2-0",
@@ -301,14 +650,20 @@
               "label": "Audio Effetti",
               "url": "https://audioeffetti.com/en/news/pixelflow-2-0-enhanced-control-new-features-and-improved-performance-for-pixelhue-n219419"
             }
-          ]
+          ],
+          "tags": [
+            "led-processing",
+            "software"
+          ],
+          "category": "LED / Processing"
         }
       ],
       "label": "PixelHue",
       "match": "pixel ?hue|\\b(q8|p80|p20)\\b",
       "newsroom": [
         "https://pixelhue.com"
-      ]
+      ],
+      "owner_note": "ALSO tag every item with topic tags from top-level \"tag_guide\" in this file (read it every run), based on what the post is about."
     },
     {
       "key": "smpte",
@@ -332,7 +687,12 @@
               "label": "SMPTE",
               "url": "https://www.smpte.org/blog/smpte-identifies-key-requirements-for-content-provenance-and-authenticity-in-the-age-of-ai"
             }
-          ]
+          ],
+          "tags": [
+            "standards",
+            "ai"
+          ],
+          "category": "Standards"
         },
         {
           "id": "smpte-bh-riedel-mts-solutions-hub",
@@ -348,7 +708,12 @@
               "label": "SMPTE",
               "url": "https://www.smpte.org/blog/the-studio-bh-and-riedel-communications-power-the-smpte-mts-solutions-hub-with-advanced-video-infrastructure-and-communications-technology"
             }
-          ]
+          ],
+          "tags": [
+            "avoip",
+            "deployment"
+          ],
+          "category": "AV over IP"
         }
       ],
       "curated": [
@@ -367,9 +732,11 @@
               "url": "https://www.smpte.org/blog/smpte-identifies-key-requirements-for-content-provenance-and-authenticity-in-the-age-of-ai"
             }
           ],
-          "pinned": true
+          "pinned": true,
+          "category": "Standards"
         }
-      ]
+      ],
+      "owner_note": "ALSO tag every item with topic tags from top-level \"tag_guide\" in this file (read it every run), based on what the post is about."
     },
     {
       "key": "panasonic",
@@ -380,6 +747,27 @@
       ],
       "direct": true,
       "items": [
+        {
+          "id": "panasonic-kairos-2-1-7",
+          "beat": "switching",
+          "title": "KAIROS firmware ver. 2.1.7",
+          "vendor": "Panasonic Connect",
+          "date": "2026-11-26",
+          "when": "Nov 26, 2026",
+          "brief": "Firmware for the KAIROS IT/IP platform was updated to ver. 2.1.7.",
+          "status_label": "Firmware 2.1.7",
+          "sources": [
+            {
+              "label": "Panasonic Connect",
+              "url": "https://pro-av.panasonic.net/en/whatsnew/"
+            }
+          ],
+          "tags": [
+            "switching",
+            "firmware"
+          ],
+          "category": "Switching"
+        },
         {
           "id": "panasonic-au-shx1-au-lpu1",
           "beat": "field",
@@ -400,7 +788,32 @@
             }
           ],
           "spec": "6K full-frame sensor · L-Mount · Blackmagic RAW and ProRes RAW · 4K 120p",
-          "what": "Panasonic lists the AU-SHX1 as a 4K video camera built on the full-frame LUMIX S Series imaging system, with a 6K (24.1MP) full-frame partially stacked CMOS sensor and the L-Mount. It records Blackmagic RAW to an external SSD, ProRes RAW and unlimited 4K 120p. The AU-LPU1 Live Production Unit, sold separately, is designed for multi-camera recording at live events and adds live streaming and remote control. Price and release date are not stated on the page."
+          "what": "Panasonic lists the AU-SHX1 as a 4K video camera built on the full-frame LUMIX S Series imaging system, with a 6K (24.1MP) full-frame partially stacked CMOS sensor and the L-Mount. It records Blackmagic RAW to an external SSD, ProRes RAW and unlimited 4K 120p. The AU-LPU1 Live Production Unit, sold separately, is designed for multi-camera recording at live events and adds live streaming and remote control. Price and release date are not stated on the page.",
+          "tags": [
+            "cameras"
+          ],
+          "category": "Cameras"
+        },
+        {
+          "id": "panasonic-led-color-adjustment-fw",
+          "beat": "field",
+          "title": "LED Color Adjustment firmware: AK-UCX100, AK-UBX100, AK-UCU700, ROP",
+          "vendor": "Panasonic Connect",
+          "date": "2026-11-17",
+          "when": "Nov 17, 2026",
+          "brief": "Firmware adding an LED Color Adjustment feature for the AK-UCX100 (1.92), AK-UBX100 (1.35), AK-UCU700 CCU and AK-HRP1010GJ/1015GJ panels.",
+          "status_label": "Firmware",
+          "sources": [
+            {
+              "label": "Panasonic Connect",
+              "url": "https://pro-av.panasonic.net/en/whatsnew/"
+            }
+          ],
+          "tags": [
+            "cameras",
+            "firmware"
+          ],
+          "category": "Cameras"
         },
         {
           "id": "panasonic-kairos-alliance-media-links",
@@ -416,7 +829,11 @@
               "label": "Panasonic Connect",
               "url": "https://pro-av.panasonic.net/en/whatsnew/"
             }
-          ]
+          ],
+          "tags": [
+            "switching"
+          ],
+          "category": "Switching"
         },
         {
           "id": "panasonic-kairos-firmware-2-1-6",
@@ -433,41 +850,12 @@
               "url": "https://pro-av.panasonic.net/en/whatsnew/"
             }
           ],
-          "what": "Panasonic's What's New list shows the KAIROS firmware updated to ver. 2.1.6. The change notes sit behind Panasonic's support login, so what changed is not stated here."
-        },
-        {
-          "id": "panasonic-aw-ue5",
-          "beat": "field",
-          "title": "AW-UE5W/K 4K Integrated Camera",
-          "vendor": "Panasonic Connect",
-          "date": "2026-07-07",
-          "when": "Jul 7, 2026",
-          "brief": "Compact 4K PTZ camera with an ultra-wide 121 degree lens and NDI HX.",
-          "status_label": "Released",
-          "sources": [
-            {
-              "label": "Panasonic Connect",
-              "url": "https://pro-av.panasonic.net/en/products/aw-ue5/"
-            }
+          "what": "Panasonic's What's New list shows the KAIROS firmware updated to ver. 2.1.6. The change notes sit behind Panasonic's support login, so what changed is not stated here.",
+          "tags": [
+            "switching",
+            "firmware"
           ],
-          "spec": "4K · 121° horizontal field of view · PoE · NDI HX · RTMP/RTMPS",
-          "what": "Panasonic lists the AW-UE5W (white) and AW-UE5K (black) as a compact 4K integrated PTZ camera with smooth 4K/60p video output, an ultra-wide lens, PoE power and certified NDI HX, plus RTMP and RTMPS streaming. Price and sensor details are not stated on the page."
-        },
-        {
-          "id": "panasonic-aw-rp200gj",
-          "beat": "field",
-          "title": "AW-RP200GJ Remote Camera Controller",
-          "vendor": "Panasonic Connect",
-          "date": "2026-02-13",
-          "when": "Feb 13, 2026",
-          "brief": "New remote camera controller for Panasonic PTZ systems.",
-          "status_label": "Released",
-          "sources": [
-            {
-              "label": "Panasonic Connect",
-              "url": "https://pro-av.panasonic.net/en/products/aw-rp200gj/"
-            }
-          ]
+          "category": "Switching"
         },
         {
           "id": "panasonic-aw-ue200k",
@@ -489,7 +877,12 @@
               "label": "Panasonic press release",
               "url": "https://news.panasonic.com/global/press/en260902-4"
             }
-          ]
+          ],
+          "tags": [
+            "ptz",
+            "cameras"
+          ],
+          "category": "PTZ"
         }
       ],
       "curated": [
@@ -509,7 +902,8 @@
             }
           ],
           "what": "Panasonic's What's New list shows the KAIROS firmware updated to ver. 2.1.6. The change notes sit behind Panasonic's support login, so what changed is not stated here.",
-          "pinned": true
+          "pinned": true,
+          "category": "Switching"
         },
         {
           "id": "panasonic-aw-ue200k",
@@ -532,9 +926,251 @@
               "url": "https://news.panasonic.com/global/press/en260902-4"
             }
           ],
-          "pinned": true
+          "pinned": true,
+          "category": "PTZ"
         }
-      ]
+      ],
+      "owner_note": "ALSO tag every item with topic tags from top-level \"tag_guide\" in this file (read it every run), based on what the post is about."
+    },
+    {
+      "key": "red",
+      "label": "RED Broadcast",
+      "match": "\\bred\\b|v-raptor|komodo|cine-broadcast",
+      "newsroom": [
+        "https://www.reddigitalcinema.com/cine-broadcast",
+        "https://www.reddigitalcinema.com/stories"
+      ],
+      "direct": true,
+      "owner_note": "Owner rule (RED Broadcast): pull RED's own pages only (reddigitalcinema.com), dated, never trade coverage. Cover Cine-Broadcast and live-production news: broadcast and live camera configurations, V-RAPTOR XL, Cine-Broadcast products, workflows and live-event case studies. The cine-broadcast page is a landing page with no post list, so also check reddigitalcinema.com/stories for broadcast or live posts. The pinned Monolith Show story lives in curated and stays. ALSO tag every item with topic tags from top-level tag_guide. Keep this field unchanged. The vendor's learn_more block (title, summary, links) is owner-written product info for a pop-out; keep it unchanged.",
+      "items": [],
+      "curated": [
+        {
+          "id": "red-monolith-show-guetta",
+          "beat": "field",
+          "title": "RED powers Epic Cinema's multi-camera capture of David Guetta's The Ultimate Monolith Show",
+          "vendor": "RED",
+          "date": "2026-07-01",
+          "when": "Jul 1, 2026",
+          "brief": "22-camera RED Cine-Broadcast setup for three sold-out nights at Stade de France.",
+          "spec": "KOMODO-X and V-RAPTOR cameras; V-RAPTOR XL [X] for live; Fujinon DUVO 25-1000mm PL box lenses",
+          "status_label": "Pinned",
+          "tags": [
+            "cameras",
+            "deployment"
+          ],
+          "what": "For Guetta's three sold-out nights at Stade de France (June 11-13), Epic Cinema ran a 22-camera setup, mostly KOMODO-X and V-RAPTOR, with V-RAPTOR XL [X] systems in RED Cine-Broadcast configurations and Fujinon DUVO 25-1000mm box lenses for long-range stage coverage. The rig also used handheld and gimbal cameras, a Spidercam, a telescopic jib and remote cameras on the DJ booth. Live feeds were color-matched and switched in real time for IMAG screens.",
+          "why": "A large-scale example of cinema-sensor cameras in a live IMAG and broadcast workflow, with the global-shutter, low-latency output RED cites.",
+          "watch": "Price and product availability are not stated on the page; the year is not printed in the body text.",
+          "sources": [
+            {
+              "label": "RED",
+              "url": "https://www.reddigitalcinema.com/stories/monolith-show"
+            }
+          ],
+          "category": "Cameras"
+        }
+      ],
+      "learn_more": {
+        "title": "About RED Cine-Broadcast",
+        "summary": "RED's Cine-Broadcast line brings the RED cinematic look to broadcast and live events, built around the V-RAPTOR and V-RAPTOR XL cameras.",
+        "links": [
+          {
+            "label": "RED Cine-Broadcast",
+            "url": "https://www.reddigitalcinema.com/cine-broadcast"
+          },
+          {
+            "label": "RED stories",
+            "url": "https://www.reddigitalcinema.com/stories"
+          }
+        ]
+      }
+    },
+    {
+      "key": "arri",
+      "label": "ARRI Live",
+      "match": "\\barri\\b|alexa 35 live|amira live|multicam|lps-1",
+      "newsroom": [
+        "https://www.arri.com/en/live-systems/live-cameras",
+        "https://www.arri.com/en/company/arri-news"
+      ],
+      "direct": true,
+      "owner_note": "Owner rule (ARRI Live): pull ARRI's own content only. Sources: the Video Room section of https://www.arri.com/en/live-systems/live-cameras (videos on ARRI's own YouTube/Vimeo channel are allowed; take the date from the video page, never guess) and live/multicam/ALEXA 35 Live/AMIRA Live items in the ARRI newsroom (arri.com/en/company/arri-news, arri.com/news-en/...). Never trade coverage. The Video Room has no dates on the page, so add a video only when its upload date can be read. ALSO tag every item with topic tags from top-level tag_guide. Keep this field unchanged. The vendor's learn_more block (title, summary, links) is owner-written product info for a pop-out; keep it unchanged.",
+      "items": [
+        {
+          "id": "arri-eurovision-2026",
+          "beat": "field",
+          "title": "ARRI makes history at Eurovision 2026",
+          "vendor": "ARRI",
+          "date": "2026-06-19",
+          "when": "Jun 19, 2026",
+          "brief": "24 ALEXA 35 Live cameras and the LPS-1 live production system shot Eurovision 2026 in Vienna.",
+          "spec": "24 ALEXA 35 Live; LPS-1, FBS-1 fiber base stations, FCA-1 fiber camera adapters; Skaarhoj RCPs",
+          "status_label": "Eurovision 2026",
+          "tags": [
+            "cameras",
+            "deployment"
+          ],
+          "what": "ARRI says Eurovision 2026 in Vienna was captured with 24 ALEXA 35 Live cameras, the ARRI Live Production System LPS-1, FBS-1 Fiber Base Stations, FCA-1 Fiber Camera Adapters and Skaarhoj RCP units. A firmware update added multi-matrix color correction and continuous fine adjustment of gain, plus a look book of about 50 looks with automated shot-by-shot look-switching.",
+          "why": "A major live-broadcast reference for a cinema-look multicam system, with the shading and look-management tools live engineers care about.",
+          "watch": "Availability and pricing are not stated; the date comes from the newsroom listing.",
+          "sources": [
+            {
+              "label": "ARRI",
+              "url": "https://www.arri.com/news-en/arri-makes-history-at-eurovision-2026"
+            }
+          ],
+          "category": "Cameras"
+        },
+        {
+          "id": "arri-alexa-35-live-guided-tour",
+          "beat": "field",
+          "title": "ALEXA 35 Live - Multicam System: Guided Tour (Video Room)",
+          "vendor": "ARRI",
+          "date": "2024-04-10",
+          "when": "Apr 10, 2024",
+          "brief": "ARRI video introducing the ALEXA 35 Live Multicam System: camera, LPS-1, Skaarhoj RCP and accessories.",
+          "status_label": "Video",
+          "tags": [
+            "cameras"
+          ],
+          "what": "The system combines the ALEXA 35 Live camera, the LPS-1 (Fiber Camera Adapter and Fiber Base Station), the Skaarhoj RCP and bespoke accessories, with a cinematic 4K ARRI look, HDR and a dockable multi-camera setup.",
+          "why": "The quickest walk-through of how the ARRI live camera chain is put together.",
+          "watch": "Price and availability are not stated in the video description.",
+          "sources": [
+            {
+              "label": "ARRI on YouTube",
+              "url": "https://www.youtube.com/watch?v=tJ2_QtibLdE"
+            }
+          ],
+          "category": "Cameras"
+        },
+        {
+          "id": "arri-alexa-35-live-tech-talk",
+          "beat": "field",
+          "title": "ARRI Tech Talk: Introducing the ALEXA 35 Live (Video Room)",
+          "vendor": "ARRI",
+          "date": "2024-04-10",
+          "when": "Apr 10, 2024",
+          "brief": "Product manager Marc Shipman-Mueller on the ALEXA 35 Live, LPS-1 and the Multicam license.",
+          "status_label": "Video",
+          "tags": [
+            "cameras"
+          ],
+          "what": "The talk covers the ALEXA 35 Live, the LPS-1 Fiber Camera Adapter and Fiber Base Station, the remote control panel, the Live sets and extension sets and the Multicam license. ARRI notes the correct set names are 'ALEXA 35 Live - Multicam System Entry' and 'ALEXA 35 - Multicam Expansion Set Entry'.",
+          "why": "Explains how the system is packaged and licensed, which matters when specifying a camera package.",
+          "watch": "Price and availability are not stated in the description.",
+          "sources": [
+            {
+              "label": "ARRI on YouTube",
+              "url": "https://www.youtube.com/watch?v=y3H_08fKzL8"
+            }
+          ],
+          "category": "Cameras"
+        }
+      ],
+      "learn_more": {
+        "title": "About ARRI Live",
+        "summary": "ARRI's live camera range pairs the ARRI Multicam System with the ALEXA 35 Live, ALEXA 35 Live Xtreme and AMIRA Live cameras for live entertainment and multi-camera productions.",
+        "links": [
+          {
+            "label": "ARRI Live cameras",
+            "url": "https://www.arri.com/en/live-systems/live-cameras"
+          },
+          {
+            "label": "ARRI newsroom",
+            "url": "https://www.arri.com/en/company/arri-news"
+          },
+          {
+            "label": "ALEXA 35 Live guided tour (video)",
+            "url": "https://www.youtube.com/watch?v=tJ2_QtibLdE"
+          }
+        ]
+      }
     }
-  ]
+  ],
+  "tag_guide": {
+    "purpose": "Owner-approved tagging, self-growing. The daily task tags EVERY item it writes (vendor tabs and briefing) by reading the post itself, never from the vendor name alone. Tags are lowercase, no spaces, hyphens allowed. Use 1 to 4 topic tags from 'vocabulary', plus any vendor-specific tags from that vendor's owner_note (e.g. premierepro, OWC, owcnews, owcstorage, mittiplayback; keep their casing as written). GROWING THE LIST (owner chose this): when a post clearly covers a topic with no suitable tag, the task may ADD a new tag to 'vocabulary' in this file with a one-line meaning and a leading 'NEW: ' on the meaning. Rules: reuse an existing tag before inventing one; keep it short, lowercase and reusable across vendors; it must plausibly apply to more than one post; product names are not tags (except the owner's vendor tags); never rename, delete or reorder existing tags; write the new tag with the rest of vendors.json in the same run and keep this whole tag_guide block in the file unchanged otherwise. REPORTING: whenever a tag is added, say so in the final run summary on one line (e.g. 'New tag: lighting - lighting consoles and fixtures') and in open_questions. When used, the owner may later ask to keep, rename or merge new tags; the leading 'NEW: ' stays until the owner approves. The 'beat' stays one of led, switching, replay, cloud, field (it drives the card label); tags carry the finer topic. CATEGORY (card label): every item the task writes ALSO gets a short 'category' string, the label of the item's MAIN topic from category_labels (e.g. Mitti 3.0 -> 'Playback', an ambisonic microphone -> 'Audio', an Ethernet switch -> 'AV over IP', a camera -> 'Cameras'). Pick the single topic the post is mainly about, not the vendor. If the post's main topic is new, add a label for the new tag to category_labels the same way new tags are added. Never leave a vendor item without a category. 'beat' stays as it is for internal use; the page shows 'category' on the card and falls back to the beat label only when category is missing.",
+    "vocabulary": {
+      "playback": "media servers and playback software or engines (Mitti, Millumin, Pixera, CorePlay, HyperDeck playback)",
+      "capture": "capture and ingest devices, cards, readers (UltraStudio, Atlas cards)",
+      "recording": "recorders and record workflows",
+      "storage": "drives, RAID, NAS, shared storage",
+      "audio": "microphones, mixers, audio interfaces, intercom, Dante, Fairlight",
+      "avoip": "AV over IP: ST 2110, IPMX, NDI, SRT, network switches and IP video gear",
+      "led-processing": "LED and screen processors, image processing, blending, warping",
+      "projection": "projectors, lenses, projection mapping",
+      "switching": "production and presentation switchers and routers",
+      "cameras": "cameras and camera control",
+      "ptz": "PTZ and remote cameras",
+      "graphics": "graphics, titling, OGraf, motion graphics engines",
+      "streaming": "encoding, streaming and contribution",
+      "cloud": "cloud production and cloud services",
+      "editing": "editing, color and finishing software",
+      "ai": "AI and generative features",
+      "standards": "standards, bodies, interoperability, provenance",
+      "firmware": "a firmware release",
+      "software": "a software release or version",
+      "deployment": "a named customer deployment or case study",
+      "show-news": "trade-show announcements and booth news",
+      "training": "classes and certification",
+      "sale": "pricing offers and promotions"
+    },
+    "category_labels": {
+      "playback": "Playback",
+      "capture": "Capture",
+      "recording": "Recording",
+      "storage": "Storage",
+      "audio": "Audio",
+      "avoip": "AV over IP",
+      "led-processing": "LED / Processing",
+      "projection": "Projection",
+      "switching": "Switching",
+      "cameras": "Cameras",
+      "ptz": "PTZ",
+      "graphics": "Motion Graphics",
+      "streaming": "Streaming",
+      "cloud": "Cloud",
+      "editing": "Editing",
+      "ai": "AI",
+      "standards": "Standards",
+      "firmware": "Firmware",
+      "software": "Software",
+      "deployment": "Deployment",
+      "show-news": "Show news",
+      "training": "Training",
+      "sale": "Sale",
+      "high-res-switching": "High Resolution Switcher",
+      "broadcast-switching": "Broadcast Switcher",
+      "capture-playback": "Capture / Playback"
+    },
+    "category_colors": {
+      "Playback": "#38BDF8",
+      "Capture": "#2DD4BF",
+      "Recording": "#F87171",
+      "Storage": "#94A3B8",
+      "Audio": "#C084FC",
+      "AV over IP": "#4ADE80",
+      "LED / Processing": "#FBBF24",
+      "Projection": "#FB923C",
+      "Switching": "#60A5FA",
+      "Cameras": "#F472B6",
+      "PTZ": "#E879F9",
+      "Streaming": "#22D3EE",
+      "Cloud": "#818CF8",
+      "Editing": "#FB7185",
+      "AI": "#D8B4FE",
+      "Standards": "#FCD34D",
+      "Firmware": "#A8A29E",
+      "Software": "#7DD3FC",
+      "Deployment": "#34D399",
+      "Show news": "#FDBA74",
+      "Training": "#86EFAC",
+      "Sale": "#FCA5A5",
+      "Motion Graphics": "#A3E635",
+      "High Resolution Switcher": "#5B8CFF",
+      "Broadcast Switcher": "#FF7A59",
+      "Capture / Playback": "#5EEAD4"
+    },
+    "category_colors_note": "Keyed by category LABEL (the exact string in item.category). Hex is the label text/accent colour on the dark theme; the pill background is the same colour at about 14% opacity and the border at about 35%. Unknown or missing label: keep the current grey pill. When the task adds a NEW label it must add a colour here too, picked from an unused hue."
+  }
 }
