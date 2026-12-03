@@ -18,7 +18,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>ProAV — Show Call</title>
+<title>ProAV — Simulated Show Call</title>
 <!-- Same three families as the rest of the site, or the frame falls back to a system serif. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -274,14 +274,7 @@
         // place, and the picture still lands on the word.
         { kind: 'cue', label: 'CUE 2', lead: 600, hold: 0, builds: [
             { beat: 0,    line: 'Standby for Mitti Playback-Video 1' },
-            // The readbacks. Each build waits for BOTH its beat and the line before it to
-            // finish speaking, so these beats are minimums, not deadlines — a slower read
-            // pushes the GO later rather than talking over the operator.
-            // They must sit BEFORE the go:true build: that one hands straight to the clip,
-            // so anything after it would be answering a roll that already happened.
-            { beat: 900,  line: 'Mitti in the gate',  who: 'switcher' },
-            { beat: 700,  line: 'Mitti audio open',   who: 'audio'    },
-            { beat: 900,  line: 'Mitti Playback-Video 1, GO', go: true }
+            { beat: 2200, line: 'Mitti Playback-Video 1, GO', go: true }
           ] },
 
         // ── VIDEO 1 ── the operator counts it out; the caller calls CUE 3 over the top.
@@ -421,11 +414,6 @@
         ['Standby for Mitti Playback-Video 2',                'caller-09-standby-pb2',        0   ],
         ['Mitti Playback-Video 2, GO',                        'caller-10-pb2',             2.08  ],
         ['GREAT SHOW EVERY ONE, GREAT SHOW',                               'caller-11-thanks',             0   ],
-        // The operator readbacks. Only CUE 2's two play today — CUE 3's slate and the
-        // post-count "audio safe" calls have no slot in the engine yet. The other files
-        // are on disk and will find these rows when those slots exist.
-        ['Mitti in the gate',                                 'switcher-01-mitti-gate-pb1',   0   ],
-        ['Mitti audio open',                                  'audio-01-open-pb1',            0   ],
         ['One minute remaining',                              'op-60',                        0   ],
         ['Fifty seconds',                                     'op-50',                        0   ],
         ['Thirty',                                            'op-30',                        0   ],
