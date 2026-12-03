@@ -16,8 +16,8 @@
 :root {
   /* The cue sheet's own values, so the call reads the same figure it does on the hero.
      --cue1-say is what the recording says; see the SHOW CALL BIBLE §4. */
-  --cue1-level: 0.30;
-  --cue1-say: 55%;
+  --cue1-level: 0.20;
+  --cue1-say: 20%;
   --cue-fade: 3.2s;
   --cue-in: 1800ms;
 
