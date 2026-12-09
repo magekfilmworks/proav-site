@@ -788,7 +788,12 @@
       //      behind you, and scrolling back down brings it straight back.
       const DRIFT   = 0.075;                     // share of grid height the list is pulled by
       const DRIFT_MAX = 220;                     // px, so a very long list never pulls too far
-      const FOLD_LINE = 96;                      // px from the top of the window, clear of the nav
+      // The fold line sits a third of the way down the window, not up against the nav. A tile
+      // that has reached that line is already gone, so the list clears AHEAD of the scroll
+      // rather than at the moment a row leaves — which is what makes it read as rolling up
+      // faster than the page, with no parallax and no layout cost. It runs through every row,
+      // the first one included: nothing is held back.
+      const FOLD_AT = 0.30;                      // share of the window height
 
       // The pull is capped at four fifths of the section's own bottom padding, so the grid only
       // ever moves into space the section already owns. It can never reach down into what comes
@@ -816,7 +821,7 @@
         if (!open) return;
         for (let i = 0; i < guestEls.length; i++) {
           const el = guestEls[i];
-          const up = el.getBoundingClientRect().bottom < FOLD_LINE;
+          const up = el.getBoundingClientRect().bottom < h * FOLD_AT;
           if (up !== el.classList.contains('rolled')) el.classList.toggle('rolled', up);
         }
       };
@@ -1943,7 +1948,17 @@
           title: 'Play and experience a simulated show call cue',
           meta:  '3840 \u00d7 2160',
           href:  'showcall.html',
-          overlay: true }
+          overlay: true },
+        // c: 11 — the Discord invite. Appended rather than inserted, because the SHOW stack
+        // addresses slides by index (c: 0 and c: 1 are GFX 1 Slide 1 and Slide 2) and inserting
+        // ahead of them would silently re-point the show call's own graphics. Its place in the
+        // rotation is set in LOOP below, not here.
+        { label: 'Discord invite',
+          kind:  'COMMUNITY',
+          dates: 'discord.gg',
+          title: 'Join Our Discord For Real-Time Conversations With Industry Colleagues!',
+          meta:  'The ProAV Podcast \u00b7 Discord',
+          href:  'https://discord.gg/RNjuq9HTV' }
       ];
 
       // THE CUE STACK.
@@ -2030,9 +2045,12 @@
       // more than two slates before picture comes back.
       // Ten slates in date order with the two clips a third and two thirds of the way round,
       // so the wall never runs more than five slates before picture comes back. A full lap is
-      // twelve items, a little under two minutes.
+      // thirteen items, a little over two minutes — the Discord invite sits second, directly
+      // after the show call, so it is the first thing the wall offers once the show call has
+      // had its turn.
       const LOOP = [
         { kind: 'slide', c: 10, hold: WALL_BEAT },  // the show call — the wall opens on it
+        { kind: 'slide', c: 11, hold: WALL_BEAT },  // the Discord invite, second, straight after it
         { kind: 'video', v: 0, hold: WALL_BEAT },
         { kind: 'slide', c: 0, hold: WALL_BEAT },   // 2026-12-07  Aquilon L3
         { kind: 'slide', c: 1, hold: WALL_BEAT },   // 2027-01-13  Millumin
@@ -2069,6 +2087,17 @@
       const seqCodeEl = document.querySelector('.wall-seq-code');
       const tcTrt = document.querySelector('.wall-tc-trt');
       let holdTimer = 0;
+      // Every slide hold goes through armHold, so the wall has one place that knows what it is
+      // waiting on and how long is left. That is what makes it possible to stop the rotation
+      // under a hover or a held finger and then carry on from where it was, rather than
+      // restarting the slide the visitor was halfway through reading.
+      let holdDone = null, holdMs = 0, holdAt = 0;
+      const armHold = (fn, ms) => {
+        holdDone = fn; holdMs = ms; holdAt = Date.now();
+        clearTimeout(holdTimer);
+        holdTimer = wallHeld ? 0 : setTimeout(fn, ms);
+      };
+      let wallHeld = false;
       // a cue schedules several timers at once, so leaving one behind would have an old
       // cue still laying builds onto whatever the wall moved on to
       let cueTimers = [];
@@ -2926,12 +2955,61 @@
       }
 
       // ── SWIPE, ON A TOUCH SCREEN ────────────────────────────────────────────────────────
+      // ── HOLDING THE WALL ──────────────────────────────────────────────────────────────
+      // A visitor who has stopped to read a slate should not have it taken off them. On a
+      // mouse, hovering the dot strip holds the wall. Under a finger there is no hover, so the
+      // equivalent is pressing and holding the wall itself — the same gesture people already
+      // use to stop a story on a phone. Either way the time remaining on the slide is kept, so
+      // letting go carries on from where it was instead of restarting the slide.
+      //
+      // A clip is held by pausing it: it carries its own clock, and its 'pause'/'play'
+      // listeners already stop and restart the timecode readout.
+      const holdWall = () => {
+        if (wallHeld || showAt >= 0) return;     // nothing to hold during the show's cue stack
+        wallHeld = true;
+        if (holdTimer) {
+          holdMs = Math.max(0, holdMs - (Date.now() - holdAt));
+          clearTimeout(holdTimer); holdTimer = 0;
+        }
+        if (cur && cur.kind === 'video' && !vid.paused) { heldClip = true; vid.pause(); }
+        if (dotsWrap) dotsWrap.classList.add('is-held');
+      };
+      const releaseWall = () => {
+        if (!wallHeld) return;
+        wallHeld = false;
+        if (dotsWrap) dotsWrap.classList.remove('is-held');
+        if (heldClip) { heldClip = false; vid.play().catch(() => {}); }
+        else if (holdDone) { holdAt = Date.now(); holdTimer = setTimeout(holdDone, holdMs); }
+      };
+      let heldClip = false;
+
+      // Restart whatever is on the wall on a full hold, used after a manual jump.
+      const bumpHold = () => {
+        if (wallHeld || showAt >= 0 || !holdDone) return;
+        holdMs = WALL_BEAT;
+        holdAt = Date.now();
+        clearTimeout(holdTimer);
+        holdTimer = setTimeout(holdDone, holdMs);
+      };
+
+      // Mouse only. A touch also fires pointerenter, and on a touchscreen that enter never gets
+      // a matching leave — the wall would stop dead on the first tap and never start again.
+      if (dotsWrap) {
+        dotsWrap.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') holdWall(); });
+        dotsWrap.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') releaseWall(); });
+      }
+
       // The dots are how you move between items with a mouse; a thumb expects to swipe.
-      // Only touch events are bound, so this is a phone and tablet affordance by nature and
-      // nothing is added for a mouse.
+      //
+      // POINTER events, not touch events. Touch events only ever fire on a phone or tablet,
+      // which left a touchscreen Mac or a touchscreen PC with no way to swipe the wall at all
+      // — the window is desktop-sized, so it got the desktop's mouse affordances and nothing
+      // else. Pointer events report what the input actually was, so the gesture follows the
+      // finger rather than the screen size. Mouse is filtered out on purpose: dragging a
+      // mouse across the wall should not move it, that is what the dots are for.
       //
       // Bound to .hero, NOT to the wall: .hero-screen is pointer-events:none so the wordmark
-      // painted over it stays clickable, which means the wall never receives a touch. The
+      // painted over it stays clickable, which means the wall never receives the pointer. The
       // start point is tested against the wall's own rect instead.
       //
       // Horizontal only. Anything steeper is the page being scrolled and is left alone, and
@@ -2943,31 +3021,50 @@
         if (!heroEl || !stage) return;
         const MIN = 40;        // px of travel before it counts as a swipe at all
         const SLOPE = 1.4;     // how much more horizontal than vertical it has to be
-        let x0 = 0, y0 = 0, live = false;
+        const HOLD_AFTER = 260; // ms a finger has to stay put before it counts as a hold
+        let x0 = 0, y0 = 0, live = false, held = false, holdT = 0, id = -1;
 
-        heroEl.addEventListener('touchstart', e => {
-          if (e.touches.length !== 1) { live = false; return; }
-          const t = e.touches[0], r = stage.getBoundingClientRect();
-          live = t.clientX >= r.left && t.clientX <= r.right &&
-                 t.clientY >= r.top  && t.clientY <= r.bottom;
-          x0 = t.clientX; y0 = t.clientY;
+        const finger = e => e.pointerType === 'touch' || e.pointerType === 'pen';
+
+        heroEl.addEventListener('pointerdown', e => {
+          if (!finger(e)) return;
+          const r = stage.getBoundingClientRect();
+          live = e.clientX >= r.left && e.clientX <= r.right &&
+                 e.clientY >= r.top  && e.clientY <= r.bottom;
+          if (!live) return;
+          id = e.pointerId; x0 = e.clientX; y0 = e.clientY; held = false;
+          // press and hold is the touchscreen's answer to hovering a dot
+          clearTimeout(holdT);
+          holdT = setTimeout(() => { held = true; holdWall(); }, HOLD_AFTER);
         }, { passive: true });
 
-        heroEl.addEventListener('touchend', e => {
-          if (!live) return;
-          live = false;
-          const t = e.changedTouches[0];
-          const dx = t.clientX - x0, dy = t.clientY - y0;
+        // moving past the swipe threshold means this was never a hold
+        heroEl.addEventListener('pointermove', e => {
+          if (!live || e.pointerId !== id || held) return;
+          if (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10) clearTimeout(holdT);
+        }, { passive: true });
+
+        const end = e => {
+          if (!live || e.pointerId !== id) return;
+          live = false; clearTimeout(holdT);
+          if (held) { held = false; releaseWall(); return; }   // a hold is not a swipe
+          const dx = e.clientX - x0, dy = e.clientY - y0;
           if (Math.abs(dx) < MIN || Math.abs(dx) < Math.abs(dy) * SLOPE) return;
           // The show is a written cue stack: there is nothing to swipe between while it runs,
           // which is the same reason the dots are hidden for its whole length. A swipe during
           // the show does nothing rather than throwing the visitor out of it.
           if (showAt >= 0) return;
-          // suppress the click the browser fires after the touch, or a swipe that started on
+          // suppress the click the browser fires after the gesture, or a swipe that started on
           // the show-call slate would also open the show
           swipedJustNow = true;
           setTimeout(() => { swipedJustNow = false; }, 400);
           go(dx < 0 ? i + 1 : i - 1);          // swipe left for the next item, right for the last
+        };
+        heroEl.addEventListener('pointerup', end, { passive: true });
+        heroEl.addEventListener('pointercancel', e => {
+          if (!live || e.pointerId !== id) return;
+          live = false; clearTimeout(holdT);
+          if (held) { held = false; releaseWall(); }
         }, { passive: true });
       })();
 
@@ -2977,7 +3074,10 @@
         b.className = 'wall-dot';
         b.setAttribute('aria-label', 'Show ' +
           (item.kind === 'video' ? VIDEOS[item.v].name : SLIDES[item.c].label));
-        b.addEventListener('click', () => { endShow(); go(n); });
+        // Choosing a slide and then having it taken away two seconds later is the same
+        // complaint as the rotation moving while you read. A manual jump buys the slide a
+        // full beat of its own, whichever input made it.
+        b.addEventListener('click', () => { endShow(); go(n); bumpHold(); });
         if (dotsWrap) dotsWrap.appendChild(b);
         return b;
       });
@@ -3056,7 +3156,7 @@
           if (tcWrap) tcWrap.hidden = true;     // the burn-in names a clip, not a cue
           clearReady(true);
           if (cue) runCue(item, done);
-          else holdTimer = setTimeout(done, 1000);
+          else armHold(done, 1000);
           return;
         }
         // NOTE: the cue card is NOT hidden here. Whatever is on the wall stays up until the
@@ -3093,7 +3193,7 @@
             // not from when the call for it began
             if (item.ready) cueTimers.push(setTimeout(
               () => callReady(item.ready, 0), item.ready.after));
-            holdTimer = setTimeout(done, item.hold);
+            armHold(done, item.hold);
           };
           if (item.call) {
             callReady(item.call, 2600, put);       // content waits for the word GO
