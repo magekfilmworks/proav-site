@@ -170,6 +170,36 @@
   transform: none;
 }
 
+/* ── ROLLING BACK UP ──
+   Two things happen on the way up and they are separate. The GRID drifts against the scroll,
+   so the list outruns the page and the bottom of it comes up to meet you. The TILES fold shut
+   as they pass the top of the window, so what you have already gone by closes behind you.
+   The fold is a transition, not an animation, because it has to sit at any point and run
+   backwards the instant the scroll reverses. */
+.guest-reveal.settled {
+  transition: opacity 0.16s ease,
+              transform 0.16s cubic-bezier(0.5, 0, 0.85, 0.4);
+}
+
+.guest-reveal.settled.rolled {
+  opacity: 0;
+  transform: rotateX(-82deg);
+}
+
+/* The drift is written straight onto the grid by the scroll handler as --roll, so the browser
+   only ever has one compositor-friendly property to move.
+
+   It is a transform and nothing else: no margin, no height, no layout. A negative margin would
+   have pulled the next section up with it, but it also moved the document's own height while
+   the page was being scrolled, which reads as the page sagging under you. Instead the drift is
+   zero at both ends of the traversal and only bulges through the middle, so the bottom of the
+   section is back in its proper place long before it comes into frame and LISTEN AND WATCH
+   never has a hole above it. */
+.guest-grid {
+  transform: translate3d(0, var(--roll, 0px), 0);
+  will-change: transform;
+}
+
 /* Closing is quicker than opening, and runs top-first rather than in reverse. Scrolling up pushes
    the grid down the window, so the top row is the part still on screen — folding it first is what
    makes the retraction feel immediate instead of arriving a beat after the scroll. */
@@ -191,10 +221,16 @@
 @media (prefers-reduced-motion: reduce) {
   .guest-reveal,
   .guest-reveal.in,
-  .guest-reveal.out {
+  .guest-reveal.out,
+  .guest-reveal.settled.rolled {
     opacity: 1;
     transform: none;
     animation: none;
+    transition: none;
+  }
+
+  .guest-grid {
+    transform: none;          /* no drift either, for anyone who has asked for less motion */
   }
 }
 

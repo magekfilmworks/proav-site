@@ -762,54 +762,75 @@
       // be the flattened element a browser quietly stops reporting on.
       const grid = guestEls[0].parentElement;
 
-      // The top row stays down once it has arrived. Without it, scrolling back up leaves the heading
-      // sitting over an empty black gap, which reads as a broken section rather than a closed one.
-      let firstRow = new Set();
-      const markFirstRow = () => {
-        const top0 = guestEls[0].offsetTop;
-        firstRow = new Set(Array.prototype.filter.call(guestEls, el => el.offsetTop === top0));
-      };
-      markFirstRow();
-
+      // The hinge wave on the way DOWN is unchanged: the grid arrives, the tiles hinge open in
+      // order, each hands off to .settled. It fires once.
       let open = false;
-      const setOpen = (want) => {
-        if (want === open) return;
-        open = want;
-        // opening skips whatever is already down; closing skips the top row
-        const moving = Array.prototype.filter.call(guestEls, el =>
-          want ? !el.classList.contains('settled') : !firstRow.has(el));
+      const setOpen = () => {
+        if (open) return;
+        open = true;
+        const moving = Array.prototype.filter.call(guestEls, el => !el.classList.contains('settled'));
         if (!moving.length) return;
-        moving.forEach(el => el.classList.remove('in', 'out'));
+        moving.forEach(el => el.classList.remove('in', 'out', 'rolled'));
         void grid.offsetWidth;                   // one reflow for the grid, so the animations restart
-        moving.forEach(el => {                   // rather than resume the one that was mid-flight
-          if (want) el.classList.remove('settled');
-          el.classList.add(want ? 'in' : 'out');
-        });
+        moving.forEach(el => { el.classList.remove('settled'); el.classList.add('in'); });
       };
 
-      // Two lines plus a direction test. Open at 40% up the window, close at 55% — and only close
-      // while actually scrolling up. The 15%-of-a-window dead zone between the lines, together with
-      // the direction test, is what stops a small scroll chattering it open and shut; keeping the
-      // lines close together is what makes the fold-up happen while the grid is still in frame.
-      let lastY = window.scrollY;
+      // ── ROLLING BACK UP ──
+      // Two separate things, both read straight off the scroll position so they reverse the
+      // instant you do.
+      //
+      //   1. DRIFT. The grid is pulled against the page as the section crosses the window, so
+      //      the list outruns the scroll and the bottom of it comes up to meet you. The pull is
+      //      a share of the grid's own height, which is what keeps it proportionate now the
+      //      list runs to 36 tiles instead of 24.
+      //   2. FOLD. A tile shuts once it has gone above the fold line near the top of the window,
+      //      and opens again the moment it drops back below it — so what you have passed closes
+      //      behind you, and scrolling back down brings it straight back.
+      const DRIFT   = 0.075;                     // share of grid height the list is pulled by
+      const DRIFT_MAX = 220;                     // px, so a very long list never pulls too far
+      const FOLD_LINE = 96;                      // px from the top of the window, clear of the nav
+
+      // The pull is capped at four fifths of the section's own bottom padding, so the grid only
+      // ever moves into space the section already owns. It can never reach down into what comes
+      // after it, whatever the list grows to.
+      let amp = 0;
+      const measure = () => {
+        const pad = parseFloat(getComputedStyle(grid.parentElement).paddingBottom) || 0;
+        amp = Math.min(DRIFT_MAX, grid.offsetHeight * DRIFT, pad * 0.8);
+      };
+
       const check = () => {
         const r = grid.getBoundingClientRect();
         const h = window.innerHeight;
-        const y = window.scrollY;
-        const goingUp = y < lastY - 1;
-        lastY = y;
-        if (!open && r.top < h * 0.40) setOpen(true);
-        else if (open && goingUp && r.top > h * 0.55) setOpen(false);
+        if (!open && r.top < h * 0.40) setOpen();
+
+        // Progress of the grid across the window: 0 as it comes in at the bottom, 1 once it has
+        // gone off the top. The pull is a half sine over that, so it is zero at both ends and
+        // strongest in the middle — the list outruns the page while you are looking at it, and
+        // the section is back on its own layout before its bottom edge comes into frame. That
+        // is what keeps LISTEN AND WATCH hard up against the last row at every scroll position.
+        const span = h + r.height;
+        const q = Math.max(0, Math.min(1, 1 - (r.top + r.height) / span));
+        grid.style.setProperty('--roll', (-amp * Math.sin(Math.PI * q)).toFixed(1) + 'px');
+
+        if (!open) return;
+        for (let i = 0; i < guestEls.length; i++) {
+          const el = guestEls[i];
+          const up = el.getBoundingClientRect().bottom < FOLD_LINE;
+          if (up !== el.classList.contains('rolled')) el.classList.toggle('rolled', up);
+        }
       };
+
       let pending = false;
       const queue = () => { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; check(); }); } };
       window.addEventListener('scroll', queue, { passive: true });
-      let rt;                                    // the row runs 4-up or 2-up, so recheck after a resize
+      let rt;                                    // the row runs 4-up or 2-up, so remeasure after a resize
       window.addEventListener('resize', () => {
         clearTimeout(rt);
-        rt = setTimeout(() => { markFirstRow(); check(); }, 150);
+        rt = setTimeout(() => { measure(); check(); }, 150);
       }, { passive: true });
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(markFirstRow);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); check(); });
+      measure();
       check();
     }
   }
