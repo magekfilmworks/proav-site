@@ -795,6 +795,11 @@
       // instant you do, from wherever it had got to. ROLL_SPEED above 1 is what makes the list
       // open and shut faster than the page is moving.
       const ROLL_SPEED = 1.6;
+      // A tile is also held shut until it has risen clear of the bottom of the window, so the
+      // list BUILDS off the bottom edge as you scroll down instead of arriving already made.
+      // On a phone the grid runs eighteen rows deep — far longer than the window — so without
+      // this everything past the first screenful simply slid past fully formed.
+      const BOTTOM_AT = 0.88;                    // share of the window height
 
       // The pull is capped at four fifths of the section's own bottom padding, so the grid only
       // ever moves into space the section already owns. It can never reach down into what comes
@@ -839,11 +844,21 @@
         const N = guestEls.length;
         const qq = Math.max(0, Math.min(1, (h - top) / (h + gridH)));
         const openCount = Math.max(0, Math.min(N, Math.round(qq * N * ROLL_SPEED)));
+        // Two conditions, and a tile has to clear both to be open: it has to be within the
+        // count the scroll has reached, AND it has to have come up past the bottom line. The
+        // first is what shuts the list from the back on the way up; the second is what makes
+        // it assemble off the bottom edge on the way down.
+        // A tile's position is taken from offsetTop, NOT from its bounding rect. A shut tile
+        // is rotated 82 degrees, which moves its rect — so testing the rect against the line
+        // asks a tile that has just folded whether it should still be folded, and gets a
+        // different answer. offsetTop is the layout position and no transform touches it, so
+        // the test gives the same answer every frame. r.top carries the drift, which is what
+        // the eye sees, and offsetTop is measured once per layout rather than per frame.
+        const floor = h * BOTTOM_AT;
         for (let k = 0; k < N; k++) {
-          const shut = k >= openCount;
-          if (shut !== guestEls[k].classList.contains('rolled')) {
-            guestEls[k].classList.toggle('rolled', shut);
-          }
+          const el = guestEls[k];
+          const shut = k >= openCount || (r.top + el.offsetTop) > floor;
+          if (shut !== el.classList.contains('rolled')) el.classList.toggle('rolled', shut);
         }
       };
 
