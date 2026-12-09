@@ -180,10 +180,12 @@ section {
   --cue1-level: 0.20;
   --logo-cue1:  0.55;   /* the wordmark on CUE 1 — it crossfades colour on the same curve */
   /* WHAT THE CALL SAYS, kept separate from what the cue DOES. The level above is the real
-     one. This is the figure the wall prints and the caller speaks, and it stays at 55%
-     because that is what is on the recording (caller-01 and caller-02 say "fifty-five
-     percent"). When those two lines are re-cut, change this to match --cue1-level. */
-  --cue1-say: 55%;
+     one. This is the figure the wall prints and the caller speaks.
+     IN STEP, all three: the level, this figure and the recording. caller-01 and
+     caller-02 were re-cut saying "twenty percent" for v300. Was 0.20/55% (disagreeing),
+     then 0.05/5% at v298, now 0.20/20% with the audio to match. VO_KEY reduces any
+     percentage to a placeholder, so this row's text need not change when the number does. */
+  --cue1-say: 20%;
 }
 
 /* CUE 1 takes the WHOLE page down, not just the wordmark and the headings: the PODCAST

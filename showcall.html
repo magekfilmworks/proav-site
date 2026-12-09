@@ -18,7 +18,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<title>ProAV — Show Call</title>
+<title>ProAV — Simulated Show Call</title>
 <!-- Same three families as the rest of the site, or the frame falls back to a system serif. -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -82,7 +82,7 @@
             <path d="M9 6.5v11l9-5.5z" fill="currentColor" stroke="none"/>
           </svg>
         </span>
-        <span class="wall-invite-line">PLAY AND EXPERIENCE THE SHOW CALL CUES</span>
+        <span class="wall-invite-line">PLAY AND EXPERIENCE A SIMULATED SHOW CALL CUE</span>
       </button>
       <!-- A call given while something else is still on the wall — over a running clip, or
            over a slide being read. It does not replace what is up; it sits beside it on the
@@ -307,7 +307,7 @@
         // back to rotating — with the sound OFF, because the show the visitor unmuted for is
         // over and nothing should keep playing at them.
         { kind: 'cue', label: 'SIGN-OFF', lead: 700, hold: 2600, builds: [
-            { beat: 0, line: 'THANKS FOR WATCHING' }
+            { beat: 0, line: 'GREAT SHOW EVERY ONE, GREAT SHOW' }
           ] }
       ];
 
@@ -404,16 +404,16 @@
       const VO_LINES = [
         // line as it is called                                  file                        GO at
         ['Standby to Take LOGO, Titles, and Elements to 55%', 'caller-01-standby-levels',     0   ],
-        ['LOGO, Titles, and Elements to 55%, GO',             'caller-02-take-levels',     3.44  ],
+        ['LOGO, Titles, and Elements to 55%, GO',             'caller-02-take-levels',     2.88  ],
         ['Standby for Mitti Playback-Video 1',                'caller-03-standby-pb1',        0   ],
-        ['Mitti Playback-Video 1, GO',                        'caller-04-pb1',             1.91  ],
+        ['Mitti Playback-Video 1, GO',                        'caller-04-pb1',             2.11  ],
         ['READY GFX 1.',                                      'caller-05-ready-gfx1',         0   ],
-        ['GFX 1, Slide 1, GO.',                               'caller-06-gfx1-slide1',     2.16  ],
+        ['GFX 1, Slide 1, GO.',                               'caller-06-gfx1-slide1',     2.05  ],
         ['Standby to advance on GFX 1.',                      'caller-07-standby-advance',    0   ],
-        ['Advance GFX1, SLIDE 2, GO.',                        'caller-08-advance-slide2',  2.61  ],
+        ['Advance GFX1, SLIDE 2, GO.',                        'caller-08-advance-slide2',  2.49  ],
         ['Standby for Mitti Playback-Video 2',                'caller-09-standby-pb2',        0   ],
-        ['Mitti Playback-Video 2, GO',                        'caller-10-pb2',             1.89  ],
-        ['THANKS FOR WATCHING',                               'caller-11-thanks',             0   ],
+        ['Mitti Playback-Video 2, GO',                        'caller-10-pb2',             2.08  ],
+        ['GREAT SHOW EVERY ONE, GREAT SHOW',                               'caller-11-thanks',             0   ],
         ['One minute remaining',                              'op-60',                        0   ],
         ['Fifty seconds',                                     'op-50',                        0   ],
         ['Thirty',                                            'op-30',                        0   ],
