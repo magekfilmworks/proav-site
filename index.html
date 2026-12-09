@@ -788,41 +788,62 @@
       //      behind you, and scrolling back down brings it straight back.
       const DRIFT   = 0.075;                     // share of grid height the list is pulled by
       const DRIFT_MAX = 220;                     // px, so a very long list never pulls too far
-      // The fold line sits a third of the way down the window, not up against the nav. A tile
-      // that has reached that line is already gone, so the list clears AHEAD of the scroll
-      // rather than at the moment a row leaves — which is what makes it read as rolling up
-      // faster than the page, with no parallax and no layout cost. It runs through every row,
-      // the first one included: nothing is held back.
-      const FOLD_AT = 0.30;                      // share of the window height
+      // How many tiles are open is a function of HOW FAR DOWN THE PAGE IS, not of where each
+      // tile happens to sit. That one choice is what gets the direction right: scrolling down
+      // the count rises and rows open from the first one on, scrolling up it falls and rows
+      // shut from the last one back — so the roll ends on the first row, and it reverses the
+      // instant you do, from wherever it had got to. ROLL_SPEED above 1 is what makes the list
+      // open and shut faster than the page is moving.
+      const ROLL_SPEED = 1.6;
 
       // The pull is capped at four fifths of the section's own bottom padding, so the grid only
       // ever moves into space the section already owns. It can never reach down into what comes
       // after it, whatever the list grows to.
-      let amp = 0;
+      // gridH is the LAYOUT height, taken once. getBoundingClientRect().height is not usable
+      // here: it grows and shrinks with the children's rotateX as they fold, so reading the
+      // progress off it made the grid appear to change size mid-scroll and the count jittered
+      // by a couple of tiles. offsetHeight ignores transforms, which is exactly what is wanted.
+      let amp = 0, gridH = 0;
       const measure = () => {
+        gridH = grid.offsetHeight;
         const pad = parseFloat(getComputedStyle(grid.parentElement).paddingBottom) || 0;
-        amp = Math.min(DRIFT_MAX, grid.offsetHeight * DRIFT, pad * 0.8);
+        amp = Math.min(DRIFT_MAX, gridH * DRIFT, pad * 0.8);
       };
 
+      // The drift moves the grid, and the grid's position is what the count is read from — so
+      // left alone the two feed into each other and the count wobbles by a tile or two
+      // mid-scroll. Both are taken from the grid's UNTRANSFORMED top instead, by subtracting
+      // the drift already applied. Same number every frame for a given scroll position.
+      let curRoll = 0;
       const check = () => {
         const r = grid.getBoundingClientRect();
         const h = window.innerHeight;
-        if (!open && r.top < h * 0.40) setOpen();
+        const top = r.top - curRoll;             // where the grid actually sits in the layout
+        if (!open && top < h * 0.40) setOpen();
 
         // Progress of the grid across the window: 0 as it comes in at the bottom, 1 once it has
         // gone off the top. The pull is a half sine over that, so it is zero at both ends and
         // strongest in the middle — the list outruns the page while you are looking at it, and
         // the section is back on its own layout before its bottom edge comes into frame. That
         // is what keeps LISTEN AND WATCH hard up against the last row at every scroll position.
-        const span = h + r.height;
-        const q = Math.max(0, Math.min(1, 1 - (r.top + r.height) / span));
-        grid.style.setProperty('--roll', (-amp * Math.sin(Math.PI * q)).toFixed(1) + 'px');
+        const span = h + gridH;
+        const q = Math.max(0, Math.min(1, 1 - (top + gridH) / span));
+        curRoll = -amp * Math.sin(Math.PI * q);
+        grid.style.setProperty('--roll', curRoll.toFixed(1) + 'px');
 
-        if (!open) return;
-        for (let i = 0; i < guestEls.length; i++) {
-          const el = guestEls[i];
-          const up = el.getBoundingClientRect().bottom < h * FOLD_AT;
-          if (up !== el.classList.contains('rolled')) el.classList.toggle('rolled', up);
+        // Marked BEFORE the wave is allowed to run, not after. .rolled only bites once a tile
+        // is .settled, so setting it early costs nothing — but leaving it until afterwards
+        // meant all thirty-six hinged open and then a dozen of them snapped shut a frame
+        // later, which is a glitch rather than a reveal.
+        // q: 0 with the grid still below the window, 1 once it has gone off the top
+        const N = guestEls.length;
+        const qq = Math.max(0, Math.min(1, (h - top) / (h + gridH)));
+        const openCount = Math.max(0, Math.min(N, Math.round(qq * N * ROLL_SPEED)));
+        for (let k = 0; k < N; k++) {
+          const shut = k >= openCount;
+          if (shut !== guestEls[k].classList.contains('rolled')) {
+            guestEls[k].classList.toggle('rolled', shut);
+          }
         }
       };
 

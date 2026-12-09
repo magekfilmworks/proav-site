@@ -280,7 +280,10 @@
   bottom: calc(9.9% + 7px);
   display: flex;
   align-items: center;
-  gap: 0;
+  /* 6px apart, not touching. The dot is 13px and the ring the held state draws around it is
+     another 3px each side — at a zero gap that ring sat on top of its neighbours, which is
+     the collision. It also gives the finger pad below room to be as wide as the pitch. */
+  gap: 6px;
   pointer-events: auto;
   /* lies on the wall's plane, like the burn-in: the clip path takes the bottom edge down
      9.90% of the panel's height across its width, a constant 2.215deg at 750/293 */
@@ -316,9 +319,9 @@
   top: 50%;
   /* The dots sit edge to edge at a 13px pitch, so the pad can only grow DOWNWARD. A wider
      one overlaps its neighbour and you end up selecting the dot next to the one you aimed at
-     — which is worse than a small target, not better. Height alone takes it from 13x13 to
-     13x44: three and a half times the area, and the full height a thumb sweeps through. */
-  width: 13px;
+     — which is worse than a small target, not better. It may be exactly the pitch and no
+     more: 13x13 becomes 19x44, five times the area and the full height a thumb sweeps. */
+  width: 19px;        /* the 13px dot plus the 6px gap: exactly the pitch, so no overlap */
   height: 44px;
   transform: translate(-50%, -50%);
 }
