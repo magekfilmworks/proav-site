@@ -315,15 +315,19 @@
 .wall-dot::after {
   content: "";
   position: absolute;
+  /* The pad grows DOWN from the dot's own top edge and never upward. Centring it on the dot
+     put 22px of it back over the card — on a 390px phone the wall is only 130px tall, so that
+     band sat across the card's title and swallowed the tap that should follow the card's link.
+     Below the dots is dead wall, which is the only direction a 44px pad can go.
+     Width is exactly the pitch — the dot plus the gap — so a pad can never overlap its
+     neighbour and send the tap to the dot next door. */
   left: 50%;
-  top: 50%;
-  /* The dots sit edge to edge at a 13px pitch, so the pad can only grow DOWNWARD. A wider
-     one overlaps its neighbour and you end up selecting the dot next to the one you aimed at
-     — which is worse than a small target, not better. It may be exactly the pitch and no
-     more: 13x13 becomes 19x44, five times the area and the full height a thumb sweeps. */
+  top: 0;
+  right: auto;
+  bottom: auto;
   width: 19px;        /* the 13px dot plus the 6px gap: exactly the pitch, so no overlap */
   height: 44px;
-  transform: translate(-50%, -50%);
+  transform: translateX(-50%);
 }
 
 /* While the rotation is held the strip says so, quietly — otherwise a wall that has simply
@@ -331,12 +335,6 @@
 .wall-dots.is-held .wall-dot.is-on {
   box-shadow: 0 0 0 3px rgba(245, 245, 240, 0.22);
   border-radius: 50%;
-}
-
-.wall-dot::after {
-  content: "";
-  position: absolute;
-  inset: -7px -4px;
 }
 
 .wall-dot::before {
@@ -361,7 +359,7 @@
 @media (max-width: 720px) {
   .wall-dots { right: calc(2.2% + 4px); bottom: calc(9.9% + 5px); }
   .wall-dot { width: 16px; height: 16px; }
-  .wall-dot::after { inset: -10px -6px; }
+  .wall-dot::after { width: 22px; }   /* the pitch here: 16px dot + 6px gap */
 }
 
 @media (prefers-reduced-motion: reduce) {
