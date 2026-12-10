@@ -3,103 +3,91 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B0B0D">
 <meta name="robots" content="index, follow">
 <title>ProAV — Coming December 2026</title>
 <meta name="description" content="ProAV — Mainstage, Backstage, Cloud. Coming December 2026.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ProAV Podcast">
 <meta property="og:title" content="ProAV — Coming December 2026">
 <meta property="og:description" content="Real gear, real crews, real conversations — from the rig on stage to the cloud infrastructure taking live production remote.">
 <meta property="og:image" content="/og-image.png">
-<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ProAV — Coming December 2026">
+<meta name="twitter:description" content="Real gear, real crews, real conversations — from the rig on stage to the cloud infrastructure taking live production remote.">
+<meta name="twitter:image" content="/og-image.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNjQgNjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iNiIgZmlsbD0iIzBCMEIwRCIvPgogIDx0ZXh0IHg9IjMyIiB5PSI1MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIKICAgICAgICBmb250LWZhbWlseT0iJ0FyaWFsIEJsYWNrJywgSW1wYWN0LCBIYWV0dGVuc2Nod2VpbGVyLCAnQXJpYWwgTmFycm93IEJvbGQnLCBzYW5zLXNlcmlmIgogICAgICAgIGZvbnQtd2VpZ2h0PSI5MDAiIGZvbnQtc2l6ZT0iNTgiCiAgICAgICAgdGV4dExlbmd0aD0iNTIiIGxlbmd0aEFkanVzdD0ic3BhY2luZ0FuZEdseXBocyIKICAgICAgICBmaWxsPSIjRjVGNUYwIj5QQTwvdGV4dD4KPC9zdmc+Cg==">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNjQgNjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iNiIgZmlsbD0iIzBCMEIwRCIvPgogIDx0ZXh0IHg9IjMyIiB5PSI1MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIKICAgICAgICBmb250LWZhbWlseT0iJ0FyaWFsIEJsYWNrJywgSW1wYWN0LCBIYWV0dGVuc2Nod2VpbGVyLCAnQXJpYWwgTmFycm93IEJvbGQnLCBzYW5zLXNlcmlmIgogICAgICAgIGZvbnQtd2VpZ2h0PSI5MDAiIGZvbnQtc2l6ZT0iNTgiCiAgICAgICAgdGV4dExlbmd0aD0iNTIiIGxlbmd0aEFkanVzdD0ic3BhY2luZ0FuZEdseXBocyIKICAgICAgICBmaWxsPSIjRjVGNUYwIj5QQTwvdGV4dD4KPC9zdmc+Cg==">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<!-- The site's own stylesheets, copied from main and NOT edited here. The splash is the site's
+     header, so it has to be the site's CSS — a hand-copied subset would drift the first time
+     the header changed. Rules for the nav, the sections and the footer come along with them and
+     sit inert, because none of that markup exists on this page. -->
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/wall-card.css">
+
 <style>
-  :root {
-    --stage-black: #0B0B0D;
-    --tungsten-amber: #FF9C3D;
-    --data-cyan: #2AD9EC;
-    --signal-white: #F5F5F0;
-    --graphite: #4A4A52;
-    --graphite-light: #8a8a92;
-    --border-quiet: rgba(245,245,240,0.12);
+  /* ── SPLASH-ONLY OVERRIDES ───────────────────────────────────────────────────────────
+     Everything above is the site's own CSS, untouched. This block is the difference between
+     the site's header and this page, and nothing else. Keep it short — anything that grows
+     here is a sign the header should have changed instead. */
+
+  /* No nav, so the hero loses the 132px of clearance it keeps under one, and it stops being a
+     full-screen band: the clock sits under it and the page should end there. */
+  .hero {
+    padding: 56px 0 44px;
+    min-height: 0;
   }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body {
-    width: 100%;
-    background: var(--stage-black);
-    overflow-x: hidden;   /* the clock makes the page taller, so let it scroll rather than clip */
-  }
-  body {
-    min-height: 100vh;
-    min-height: 100svh;   /* svh where supported, so a phone's address bar doesn't shift it */
-  }
-  body {
-    display: flex; align-items: center; justify-content: center;
-    font-family: 'Inter', sans-serif;
-    position: relative;
+  @media (min-width: 1025px) {
+    /* The wall is absolutely positioned against the hero's top padding, so it moves with it. */
+    .hero-screen { top: 56px; }
   }
 
-  /* soft ambient glow, echoing the hero section's backdrop */
-  body::before {
-    content: '';
-    position: fixed; inset: 0;
-    background:
-      radial-gradient(ellipse 900px 500px at 30% 20%, rgba(255,156,61,0.07), transparent 60%),
-      radial-gradient(ellipse 900px 500px at 75% 85%, rgba(42,217,236,0.07), transparent 60%);
-    pointer-events: none;
-  }
-
-  /* corner brackets, matching the hero's framing device */
-  .bracket {
-    position: fixed; width: 56px; height: 56px;
-    border-color: var(--border-quiet); opacity: 0.7;
-  }
-  .bracket.tl { top: 28px; left: 28px; border-top: 1px solid; border-left: 1px solid; }
-  .bracket.tr { top: 28px; right: 28px; border-top: 1px solid; border-right: 1px solid; }
-  .bracket.bl { bottom: 28px; left: 28px; border-bottom: 1px solid; border-left: 1px solid; }
-  .bracket.br { bottom: 28px; right: 28px; border-bottom: 1px solid; border-right: 1px solid; }
-
-  .splash { position: relative; z-index: 1; text-align: center; padding: 0 24px; }
-
-  .splash-logo { width: min(560px, 82vw); margin: 0 auto; display: block; }
-
-  .splash-tagline {
-    margin-top: 28px;
-    font-size: 13px; letter-spacing: 0.32em;
-    color: var(--graphite-light);
-    text-transform: uppercase;
+  /* The clock, on the hero's own column. The hero is left-aligned, so a centred clock under it
+     would be the only thing on the page not on that line. */
+  .splash-clock {
+    /* The same four declarations .hero-hook uses, so the clock starts on the hook's left edge
+       and not a pixel in from it. align-self is load-bearing: .hero centres its children, so
+       without it the block is centred FIRST and the margin then pushes it a further 20px in. */
+    align-self: flex-start;
+    width: calc(100% - var(--col-left) - var(--col-right));
+    max-width: 860px;
+    margin: 40px 0 0 var(--col-left);
   }
 
   .splash-coming {
-    margin-top: 56px;
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 700;
-    font-size: clamp(20px, 3.4vw, 30px);
-    letter-spacing: 0.06em;
-    color: var(--signal-white);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(30px, 4.6vw, 62px);
+    line-height: 1;
+    letter-spacing: 0.02em;
     text-transform: uppercase;
+    color: var(--signal-white);
+    margin: 0;
   }
   .splash-coming .accent { color: var(--tungsten-amber); }
 
-  /* the clock. Hairline cells, in the same condensed face as the line above it. */
   .countdown {
-    margin-top: 26px;
+    margin-top: 22px;
     display: flex;
-    justify-content: center;
     gap: 10px;
   }
   .cd-cell {
-    min-width: 86px;
-    padding: 12px 10px 10px;
+    min-width: 104px;
+    padding: 14px 12px 12px;
     border: 1px solid var(--border-quiet);
   }
   .cd-num {
     display: block;
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 700;
-    font-size: clamp(30px, 5vw, 44px);
-    line-height: 1;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(38px, 5.6vw, 72px);
+    line-height: 0.9;
+    letter-spacing: 0.02em;
     font-variant-numeric: tabular-nums;
     color: var(--signal-white);
   }
@@ -107,114 +95,248 @@
   .cd-cell.live .cd-num { color: var(--data-cyan); }
   .cd-label {
     display: block;
-    margin-top: 8px;
+    margin-top: 9px;
+    font-family: var(--font-mono);
     font-size: 10px;
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--graphite-light);
   }
   .cd-until {
-    margin-top: 14px;
+    margin-top: 16px;
+    font-family: var(--font-mono);
     font-size: 11px;
     letter-spacing: 0.26em;
     text-transform: uppercase;
     color: var(--graphite-light);
   }
-
-  .sr-only {
-    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-    overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
-  }
-
-  .splash-sub {
-    margin-top: 14px;
-    font-size: 14.5px;
-    color: var(--graphite-light);
-    max-width: 420px;
-    margin-left: auto; margin-right: auto;
+  .splash-contact {
+    margin-top: 18px;
+    font-family: var(--font-body);
+    font-size: 15px;
     line-height: 1.6;
+    color: var(--graphite-light);
   }
-  .splash-sub a { color: var(--signal-white); text-decoration: none; border-bottom: 1px solid var(--border-quiet); }
-  .splash-sub a:hover { border-color: var(--signal-white); }
+  .splash-contact a {
+    color: var(--signal-white);
+    text-decoration: none;
+    border-bottom: 1px solid var(--border-quiet);
+  }
+  .splash-contact a:hover { border-color: var(--signal-white); }
 
-  @media (max-width: 420px) {
+  @media (max-width: 720px) {
+    .hero { padding: 36px 0 36px; }
+    .splash-clock { margin-top: 30px; }
     .countdown { gap: 6px; }
-    .cd-cell { min-width: 0; flex: 1 1 0; padding: 10px 4px 8px; }
-    .cd-label { letter-spacing: 0.12em; font-size: 9px; }
+    .cd-cell { min-width: 0; flex: 1 1 0; padding: 11px 4px 9px; }
+    .cd-label { letter-spacing: 0.1em; font-size: 9px; }
   }
 
-  @media (max-height: 700px) {
-    .splash-logo { width: min(340px, 60vw); }
-    .splash-tagline { margin-top: 14px; }
-    .splash-coming { margin-top: 20px; }
-    .countdown { margin-top: 16px; }
-    .cd-num { font-size: clamp(24px, 4vw, 34px); }
-    .cd-until { margin-top: 10px; }
-    .splash-sub { margin-top: 10px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    * { animation: none !important; }
-  }
+  /* The wall's title is underlined on the site because the card is a link. Nothing on this page
+     is clickable, so the underline would be a promise the page cannot keep. */
+  .wall-card-title { text-decoration: none; }
 </style>
 </head>
 <body>
 
-<div class="bracket tl"></div>
-<div class="bracket tr"></div>
-<div class="bracket bl"></div>
-<div class="bracket br"></div>
+<header class="hero" id="top">
+  <h1 class="sr-only">ProAV Podcast — Mainstage, Backstage, Cloud. Coming December 2026.</h1>
 
-<div class="splash">
-  <svg class="splash-logo" viewBox="0 0 1200 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ProAV Podcast">
-    <defs>
-      <mask id="stencilMaskSplash" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="420">
-        <rect x="0" y="0" width="1200" height="420" fill="white"/>
-        <rect x="0" y="135" width="1200" height="13" fill="black"/>
-        <rect x="0" y="180" width="1200" height="12" fill="black"/>
-        <rect x="0" y="224" width="1200" height="13" fill="black"/>
-      </mask>
-      <linearGradient id="signalSplash" gradientUnits="userSpaceOnUse" x1="300" y1="280" x2="900" y2="280">
-        <stop offset="0%" stop-color="#FF9C3D"/>
-        <stop offset="50%" stop-color="#F5F5F0"/>
-        <stop offset="100%" stop-color="#2AD9EC"/>
-        <animateTransform attributeName="gradientTransform" type="translate" values="-300 0; 300 0; -300 0" dur="3.5s" repeatCount="indefinite"/>
-      </linearGradient>
-    </defs>
-    <g mask="url(#stencilMaskSplash)">
-      <text x="600" y="220" text-anchor="middle"
-            font-family="Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif"
-            font-size="200" letter-spacing="2" fill="#F5F5F0">PROAV</text>
-    </g>
-    <rect x="300" y="275" width="600" height="10" fill="url(#signalSplash)"/>
-    <text x="600" y="345" text-anchor="middle"
-          font-family="Arial, Helvetica, sans-serif" font-weight="bold"
-          font-size="56" letter-spacing="22" fill="#F5F5F0" opacity="0.75">PODCAST</text>
-  </svg>
-
-  <div class="splash-tagline">Mainstage &middot; Backstage &middot; Cloud</div>
-
-  <div class="splash-coming">Coming <span class="accent">December</span> 2026</div>
-
-  <!-- Digits are hidden from screen readers, which would otherwise announce every tick; the
-       plain-language line below them is updated once a minute instead. -->
-  <div class="countdown" role="timer">
-    <div class="cd-cell"><span class="cd-num" id="cd-d" aria-hidden="true">--</span><span class="cd-label">Days</span></div>
-    <div class="cd-cell"><span class="cd-num" id="cd-h" aria-hidden="true">--</span><span class="cd-label">Hrs</span></div>
-    <div class="cd-cell"><span class="cd-num" id="cd-m" aria-hidden="true">--</span><span class="cd-label">Min</span></div>
-    <div class="cd-cell live"><span class="cd-num" id="cd-s" aria-hidden="true">--</span><span class="cd-label">Sec</span></div>
+  <!-- The LED wall, holding one slate and nothing else: no clip, no rotation, no dots, no link.
+       The markup is the site's, with the card's text written in rather than filled by a script. -->
+  <div class="hero-screen">
+    <div class="screen-content">
+      <span class="wall-card">
+        <span class="wall-card-slate">
+          <span class="wall-card-kind">COMMUNITY</span>
+          <span class="wall-card-dates">discord.gg</span>
+        </span>
+        <span class="wall-card-title">Join the ProAV POD Discord For Real-Time Conversations With Colleagues!</span>
+        <span class="wall-card-meta">The ProAV Podcast &middot; Discord</span>
+      </span>
+    </div>
+    <svg class="screen-frame" viewBox="150 28 750 293" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMaxYMid meet">
+      <defs>
+        <clipPath id="wallClip"><path d="M150 58 L900 28 L900 321 L150 292 Z"/></clipPath>
+        <pattern id="panels" width="26" height="26" patternUnits="userSpaceOnUse">
+          <path d="M26 0V26M0 26H26" stroke="#0B0B0D" stroke-opacity=".55" stroke-width="1.5"/><path d="M24.5 0V26M0 24.5H26" stroke="#F5F5F0" stroke-opacity=".13" stroke-width="1"/>
+        </pattern>
+      </defs>
+      <g clip-path="url(#wallClip)"><rect x="150" y="28" width="750" height="293" fill="url(#panels)"/></g>
+      <path d="M150 58 L900 28 L900 321 L150 292 Z" fill="none" stroke="#F5F5F0" stroke-opacity=".22" stroke-width="0.75"/>
+    </svg>
   </div>
-  <div class="cd-until" id="cd-until">Until December 31</div>
-  <p class="sr-only" id="cd-sr"></p>
 
-  <div class="splash-sub">
+  <div class="hero-word display">
+    <svg viewBox="0 50 1200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <mask id="stencilMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="300">
+          <rect width="1200" height="300" fill="white"/>
+          <rect x="0" y="135" width="1200" height="13" fill="black"/>
+          <rect x="0" y="180" width="1200" height="12" fill="black"/>
+          <rect x="0" y="224" width="1200" height="13" fill="black"/>
+        </mask>
+      </defs>
+      <text x="0" y="220" text-anchor="start" font-family="Impact, Haettenschweiler, sans-serif"
+            font-size="200" fill="currentColor" mask="url(#stencilMask)">PROAV</text>
+    </svg>
+  </div>
+
+  <div class="hero-lockup">
+    <div class="signal-line-css" aria-hidden="true"></div>
+    <div class="hero-podcast" aria-hidden="true"><span>P</span><span>O</span><span>D</span><span>C</span><span>A</span><span>S</span><span>T</span></div>
+    <div class="hero-tagline">Mainstage &middot; Backstage &middot; Cloud</div>
+  </div>
+
+  <p class="hero-hook">
     Real gear, real crews, real conversations — from the rig on stage to the
-    cloud infrastructure taking live production remote.
-    Questions? <a href="mailto:contact@proavpodcast.fm">contact@proavpodcast.fm</a>
+    cloud<br class="hook-br"> infrastructure taking live production remote. Audio &amp; video,
+    wherever you listen or watch.
+  </p>
+
+  <div class="splash-clock">
+    <div class="splash-coming">Coming <span class="accent">December</span> 2026</div>
+
+    <!-- Digits are hidden from screen readers, which would otherwise announce every tick; the
+         plain-language line below them is updated once a minute instead. -->
+    <div class="countdown" role="timer">
+      <div class="cd-cell"><span class="cd-num" id="cd-d" aria-hidden="true">--</span><span class="cd-label">Days</span></div>
+      <div class="cd-cell"><span class="cd-num" id="cd-h" aria-hidden="true">--</span><span class="cd-label">Hrs</span></div>
+      <div class="cd-cell"><span class="cd-num" id="cd-m" aria-hidden="true">--</span><span class="cd-label">Min</span></div>
+      <div class="cd-cell live"><span class="cd-num" id="cd-s" aria-hidden="true">--</span><span class="cd-label">Sec</span></div>
+    </div>
+    <div class="cd-until" id="cd-until">Until December 31</div>
+    <p class="sr-only" id="cd-sr"></p>
+
+    <p class="splash-contact">
+      Questions? <a href="mailto:contact@proavpodcast.fm">contact@proavpodcast.fm</a>
+    </p>
   </div>
-</div>
+</header>
 
 <script>
+/* ── THE LOCKUP'S WIDTH ────────────────────────────────────────────────────────────────
+   Copied from the site. The signal line and PODCAST run to the wider of PROAV's ink and the
+   tagline's text, which no CSS length can express: the svg's box is the full column while the
+   letters fill only part of it, and how much depends on whether Impact actually loaded. */
+(function () {
+  const lock = document.querySelector('.hero-lockup');
+  const ink = document.querySelector('.hero-word svg text');
+  if (!lock || !ink || !ink.getBoundingClientRect) return;
+  const tag = lock.querySelector('.hero-tagline');
+  let frame = 0;
+  function tagWidth() {
+    if (!tag || !document.createRange) return 0;
+    try {
+      const r = document.createRange();
+      r.selectNodeContents(tag);
+      return r.getBoundingClientRect().width;
+    } catch (e) { return 0; }
+  }
+  function fitLockup() {
+    const lockLeft = lock.getBoundingClientRect().left;
+    const toTheV = ink.getBoundingClientRect().right - lockLeft;
+    const w = Math.max(toTheV, tagWidth());
+    if (w > 0) lock.style.setProperty('--lock-w', Math.round(w) + 'px');
+  }
+  function schedule() { cancelAnimationFrame(frame); frame = requestAnimationFrame(fitLockup); }
+  fitLockup();
+  addEventListener('resize', schedule);
+  if (window.ResizeObserver) {
+    const wordEl = document.querySelector('.hero-word');
+    if (wordEl) new ResizeObserver(schedule).observe(wordEl);
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+})();
+
+/* ── WHERE PROAV'S INK STARTS AND ENDS ─────────────────────────────────────────────────
+   The wall's left edge is placed against the END of the wordmark's ink, not against the svg's
+   box. Both are measured here and written back as --ink-l / --ink-r / --ink-w, exactly as the
+   site does it, so the wall lands in the same place whether or not Impact is installed. */
+(function () {
+  const word = document.querySelector('.hero-word');
+  const ink = document.querySelector('.hero-word svg text');
+  if (!word || !ink || !ink.getBBox) return;
+  let frame = 0;
+  function measure() {
+    const svg = word.querySelector('svg');
+    const box = svg.getBoundingClientRect();
+    const r = ink.getBoundingClientRect();
+    if (!box.width) return;
+    const l = (r.left - box.left) / box.width;
+    const rr = (r.right - box.left) / box.width;
+    const root = document.querySelector('.hero');
+    root.style.setProperty('--ink-l', l.toFixed(4));
+    root.style.setProperty('--ink-r', rr.toFixed(4));
+    root.style.setProperty('--ink-w', Math.round(r.width) + 'px');
+  }
+  function schedule() { cancelAnimationFrame(frame); frame = requestAnimationFrame(measure); }
+  measure();
+  addEventListener('resize', schedule);
+  if (window.ResizeObserver) new ResizeObserver(schedule).observe(word);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+})();
+
+/* ── THE WORDMARK'S COLOUR DRIFT ───────────────────────────────────────────────────────
+   White → amber → cyan, 20s a hold, the same cycle the site runs. No clip: the site's clip
+   phase is off (SHOW_CLIP = false), so this is CSS classes only and the page carries no video. */
+(function () {
+  const word = document.querySelector('.hero-word');
+  if (!word) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const TINTS = ['', 'tint-amber', 'tint-cyan'];
+  const PHASE_MS = 20000;
+  const COLOURS = TINTS.filter(Boolean);
+  let timers = [];
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const clearTints = () => COLOURS.forEach(c => word.classList.remove(c));
+  function startCycle() {
+    timers.forEach(clearTimeout); timers = [];
+    clearTints();
+    TINTS.forEach((cls, i) => {
+      if (!i) return;
+      later(() => { clearTints(); word.classList.add(cls); }, PHASE_MS * i);
+    });
+    later(startCycle, PHASE_MS * TINTS.length);
+  }
+  startCycle();
+})();
+
+/* ── THE SLATE STAYS ON THE LIT PANEL ──────────────────────────────────────────────────
+   The wall is a parallelogram — top-left cut 10.24% down, bottom-left 9.9% up. A title that
+   wraps to four lines on a phone pushes COMMUNITY above the top edge and the meta line below
+   the bottom one. The title steps down until the column fits between them. Same routine the
+   site runs, and the one reason this page needs to measure the wall at all. */
+(function () {
+  const card = document.querySelector('.wall-card');
+  const slate = document.querySelector('.wall-card-slate');
+  const title = document.querySelector('.wall-card-title');
+  const meta = document.querySelector('.wall-card-meta');
+  if (!card || !slate || !title || !meta) return;
+  let frame = 0;
+  function fitCardTitle() {
+    title.style.fontSize = '';                   // always measure from the CSS size
+    const h = card.getBoundingClientRect().height;
+    if (!h) return;
+    const room = h - h * 0.1024 - h * 0.0990;    // between the two clipped edges
+    const span = () => meta.getBoundingClientRect().bottom - slate.getBoundingClientRect().top;
+    let fs = parseFloat(getComputedStyle(title).fontSize);
+    const floor = fs * 0.6;
+    let guard = 40;
+    while (span() > room && fs > floor && guard--) {
+      fs -= 0.5;
+      title.style.fontSize = fs.toFixed(1) + 'px';
+    }
+  }
+  function schedule() { cancelAnimationFrame(frame); frame = requestAnimationFrame(fitCardTitle); }
+  fitCardTitle();
+  addEventListener('resize', schedule);
+  if (window.ResizeObserver) new ResizeObserver(schedule).observe(card);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+})();
+
+/* ── THE CLOCK ─────────────────────────────────────────────────────────────────────────── */
 (function () {
   // The moment being counted to, as one fixed instant rather than a local date, so everyone sees
   // the same number wherever they are. -04:00 is Atlantic time on that date. This line is the
@@ -257,13 +379,6 @@
 
   tick();
   timer = setInterval(tick, 1000);
-
-  // The sweeping gradient under the wordmark is an SVG animation, which the reduced-motion rule
-  // in the stylesheet cannot reach — it only stops CSS animations. Stop it here instead.
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    var svg = document.querySelector('.splash-logo');
-    if (svg && svg.pauseAnimations) svg.pauseAnimations();
-  }
 })();
 </script>
 
