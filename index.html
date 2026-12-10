@@ -1992,7 +1992,7 @@
         { label: 'Discord invite',
           kind:  'COMMUNITY',
           dates: 'discord.gg',
-          title: 'Join Our Discord For Real-Time Conversations With Industry Colleagues!',
+          title: 'Join the ProAV POD Discord For Real-Time Conversations With Colleagues!',
           meta:  'The ProAV Podcast \u00b7 Discord',
           href:  'https://discord.gg/RNjuq9HTV' }
       ];
@@ -2111,6 +2111,34 @@
       const cardDates = document.querySelector('.wall-card-dates');
       const cardTitle = document.querySelector('.wall-card-title');
       const cardMeta  = document.querySelector('.wall-card-meta');
+      const cardSlate = document.querySelector('.wall-card-slate');
+
+      // ── A LONG TITLE HAS TO STAY ON THE LIT PANEL ──────────────────────────────────────
+      // The wall is a parallelogram: its top-left corner is cut 10.24% down and its
+      // bottom-left 9.9% up. A title that wraps to four lines on a phone pushed the COMMUNITY
+      // slate above the top edge and the meta line below the bottom one, so both sat on the
+      // hero background instead of on the panel. The card's own padding cannot buy that back
+      // — at 390px there is less room between the two cut edges than the column needs.
+      // The TITLE alone steps down until the whole column fits between those two edges.
+      // Nothing is dropped and no title is capped: a short slate never moves, because the
+      // loop below does not run when the column already fits.
+      function fitCardTitle() {
+        if (!card || card.hidden || !cardTitle || !cardSlate || !cardMeta) return;
+        cardTitle.style.fontSize = '';                 // always measure from the CSS size
+        const h = card.getBoundingClientRect().height;
+        if (!h) return;
+        const room = h - h * 0.1024 - h * 0.0990;      // between the two clipped edges
+        const span = () => cardMeta.getBoundingClientRect().bottom -
+                           cardSlate.getBoundingClientRect().top;
+        let fs = parseFloat(getComputedStyle(cardTitle).fontSize);
+        const floor = fs * 0.6;                        // past this it stops being a headline
+        let guard = 40;
+        while (span() > room && fs > floor && guard--) {
+          fs -= 0.5;
+          cardTitle.style.fontSize = fs.toFixed(1) + 'px';
+        }
+      }
+      window.addEventListener('resize', fitCardTitle, { passive: true });
       const cue = document.querySelector('.wall-cue');
       const cueBuilds = document.querySelector('.wall-cue-builds');
       const dotsWrap = document.querySelector('.wall-dots');
@@ -3223,6 +3251,7 @@
               cardMeta.textContent = s.meta;
               card.classList.remove('is-out');   // never inherit the press's fade
               card.hidden = false;
+              fitCardTitle();                    // keep the column inside the panel's cut edges
             }
             if (tcWrap) tcWrap.hidden = true;   // the burn-in names a clip, not a slide
             // the hold and the standby are both measured from when the slide is actually up,
