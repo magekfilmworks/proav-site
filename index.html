@@ -55,14 +55,20 @@
        without it the block is centred FIRST and the margin then pushes it a further 20px in. */
     align-self: flex-start;
     width: calc(100% - var(--col-left) - var(--col-right));
-    max-width: 860px;
-    margin: 40px 0 0 var(--col-left);
+    /* No 860px cap. The hook wears one because a long paragraph needs a measure; COMING is a
+       headline at 104px and the cap broke it onto three lines at 1440. */
+    margin: 44px 0 0 var(--col-left);
   }
 
+  /* THE CLOCK IS THE PAGE. Everything above it is the site's header, which the site already
+     sizes; this block is the only thing here that is not on the site, so it is the only thing
+     that can be made big. COMING runs at the site's own section-title scale — the same
+     clamp(…,7.2vw,104px) WHERE LIVE PRODUCTION ACTUALLY HAPPENS uses — and the digits run
+     larger again, because the number of days is the one fact a visitor came for. */
   .splash-coming {
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: clamp(30px, 4.6vw, 62px);
+    font-size: clamp(34px, 7.2vw, 104px);
     line-height: 1;
     letter-spacing: 0.02em;
     text-transform: uppercase;
@@ -72,21 +78,21 @@
   .splash-coming .accent { color: var(--tungsten-amber); }
 
   .countdown {
-    margin-top: 22px;
+    margin-top: 28px;
     display: flex;
-    gap: 10px;
+    gap: 14px;
   }
   .cd-cell {
-    min-width: 104px;
-    padding: 14px 12px 12px;
+    min-width: 150px;
+    padding: 20px 18px 16px;
     border: 1px solid var(--border-quiet);
   }
   .cd-num {
     display: block;
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: clamp(38px, 5.6vw, 72px);
-    line-height: 0.9;
+    font-size: clamp(54px, 8.6vw, 124px);
+    line-height: 0.88;
     letter-spacing: 0.02em;
     font-variant-numeric: tabular-nums;
     color: var(--signal-white);
@@ -95,18 +101,18 @@
   .cd-cell.live .cd-num { color: var(--data-cyan); }
   .cd-label {
     display: block;
-    margin-top: 9px;
+    margin-top: 12px;
     font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 500;
     letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--graphite-light);
   }
   .cd-until {
-    margin-top: 16px;
+    margin-top: 20px;
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 12px;
     letter-spacing: 0.26em;
     text-transform: uppercase;
     color: var(--graphite-light);
@@ -128,9 +134,13 @@
   @media (max-width: 720px) {
     .hero { padding: 36px 0 36px; }
     .splash-clock { margin-top: 30px; }
-    .countdown { gap: 6px; }
-    .cd-cell { min-width: 0; flex: 1 1 0; padding: 11px 4px 9px; }
-    .cd-label { letter-spacing: 0.1em; font-size: 9px; }
+    .countdown { gap: 6px; margin-top: 22px; }
+    /* Four cells across a phone: they share the row rather than keeping a minimum, so the
+       digits are as big as the width allows instead of as big as a fixed cell allows. */
+    .cd-cell { min-width: 0; flex: 1 1 0; padding: 13px 4px 10px; }
+    .cd-num { font-size: clamp(30px, 11.4vw, 54px); }
+    .cd-label { letter-spacing: 0.08em; font-size: 10px; margin-top: 10px; }
+    .cd-until { font-size: 11px; letter-spacing: 0.2em; }
   }
 
   /* The wall's title is underlined on the site because the card is a link. Nothing on this page
@@ -209,8 +219,11 @@
     <div class="cd-until" id="cd-until">Until December 31</div>
     <p class="sr-only" id="cd-sr"></p>
 
+    <!-- The address SHOWN is .fm, the address MAILED is .com — the mailbox lives on
+         proavpodcast.com and .fm does not carry mail. contact.html does the same thing, and
+         README says so: never "correct" the href to match the text. -->
     <p class="splash-contact">
-      Questions? <a href="mailto:contact@proavpodcast.fm">contact@proavpodcast.fm</a>
+      Questions? <a href="mailto:contact@proavpodcast.com">contact@proavpodcast.fm</a>
     </p>
   </div>
 </header>
