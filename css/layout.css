@@ -375,6 +375,21 @@
   border: none;
   cursor: pointer;
   padding: 0;
+  /* The bars stay 22px; the box you can hit is 44, which is what Apple asks for and what a
+     thumb actually needs. Done with position rather than padding so the glyph does not move
+     and the nav's own spacing is untouched — on an iPad in portrait this is the only way
+     into the menu. */
+  position: relative;
+}
+
+.hamburger::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
 }
 
 /* span */

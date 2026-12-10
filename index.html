@@ -7,11 +7,11 @@
 <meta name="theme-color" content="#0B0B0D">
 <meta name="robots" content="index, follow">
 <title>ProAV — Mainstage, Backstage, Cloud</title>
-<meta name="description" content="ProAV goes where the show actually happens — Mainstage, Backstage, and increasingly, Cloud. Real Conversations, real crews, real gear from the people driving live production.">
+<meta name="description" content="ProAV goes where the show actually happens — Mainstage, Backstage, and increasingly, Cloud. Real gear, real crews, real conversations from the people driving live production.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ProAV Podcast">
 <meta property="og:title" content="ProAV — Mainstage, Backstage, Cloud">
-<meta property="og:description" content="Real Conversations, real crews, real gear — from the rig on stage to the cloud infrastructure taking live production remote.">
+<meta property="og:description" content="Real gear, real crews, real conversations — from the rig on stage to the cloud infrastructure taking live production remote.">
 <meta property="og:image" content="/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -19,7 +19,7 @@
 <link rel="canonical" href="https://proavpodcast.fm/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ProAV — Mainstage, Backstage, Cloud">
-<meta name="twitter:description" content="Real Conversations, real crews, real gear — from the rig on stage to the cloud infrastructure taking live production remote.">
+<meta name="twitter:description" content="Real gear, real crews, real conversations — from the rig on stage to the cloud infrastructure taking live production remote.">
 <meta name="twitter:image" content="/og-image.png">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNjQgNjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iNiIgZmlsbD0iIzBCMEIwRCIvPgogIDx0ZXh0IHg9IjMyIiB5PSI1MyIgdGV4dC1hbmNob3I9Im1pZGRsZSIKICAgICAgICBmb250LWZhbWlseT0iJ0FyaWFsIEJsYWNrJywgSW1wYWN0LCBIYWV0dGVuc2Nod2VpbGVyLCAnQXJpYWwgTmFycm93IEJvbGQnLCBzYW5zLXNlcmlmIgogICAgICAgIGZvbnQtd2VpZ2h0PSI5MDAiIGZvbnQtc2l6ZT0iNTgiCiAgICAgICAgdGV4dExlbmd0aD0iNTIiIGxlbmd0aEFkanVzdD0ic3BhY2luZ0FuZEdseXBocyIKICAgICAgICBmaWxsPSIjRjVGNUYwIj5QQTwvdGV4dD4KPC9zdmc+Cg==">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,7 +47,7 @@
   "@type": "PodcastSeries",
   "name": "ProAV Podcast",
   "alternateName": "ProAV — Mainstage, Backstage, Cloud",
-  "description": "ProAV goes where the show actually happens — Mainstage, Backstage, and increasingly, Cloud. Real Conversations, real crews, real gear from the people driving live production.",
+  "description": "ProAV goes where the show actually happens — Mainstage, Backstage, and increasingly, Cloud. Real gear, real crews, real conversations from the people driving live production.",
   "url": "https://proavpodcast.fm/",
   "image": "https://proavpodcast.fm/og-image.png",
   "inLanguage": "en"
@@ -259,7 +259,7 @@
     <div class="hero-tagline">Mainstage &middot; Backstage &middot; Cloud</div>
   </div>
   <p class="hero-hook">
-    Real Conversations, real crews, real gear — from the rig on stage to the
+    Real gear, real crews, real conversations — from the rig on stage to the
     cloud<br class="hook-br"> infrastructure taking live production remote. Audio &amp; video,
     wherever you listen or watch.
   </p>
@@ -762,54 +762,116 @@
       // be the flattened element a browser quietly stops reporting on.
       const grid = guestEls[0].parentElement;
 
-      // The top row stays down once it has arrived. Without it, scrolling back up leaves the heading
-      // sitting over an empty black gap, which reads as a broken section rather than a closed one.
-      let firstRow = new Set();
-      const markFirstRow = () => {
-        const top0 = guestEls[0].offsetTop;
-        firstRow = new Set(Array.prototype.filter.call(guestEls, el => el.offsetTop === top0));
-      };
-      markFirstRow();
-
+      // The hinge wave on the way DOWN is unchanged: the grid arrives, the tiles hinge open in
+      // order, each hands off to .settled. It fires once.
       let open = false;
-      const setOpen = (want) => {
-        if (want === open) return;
-        open = want;
-        // opening skips whatever is already down; closing skips the top row
-        const moving = Array.prototype.filter.call(guestEls, el =>
-          want ? !el.classList.contains('settled') : !firstRow.has(el));
+      const setOpen = () => {
+        if (open) return;
+        open = true;
+        const moving = Array.prototype.filter.call(guestEls, el => !el.classList.contains('settled'));
         if (!moving.length) return;
-        moving.forEach(el => el.classList.remove('in', 'out'));
+        moving.forEach(el => el.classList.remove('in', 'out', 'rolled'));
         void grid.offsetWidth;                   // one reflow for the grid, so the animations restart
-        moving.forEach(el => {                   // rather than resume the one that was mid-flight
-          if (want) el.classList.remove('settled');
-          el.classList.add(want ? 'in' : 'out');
-        });
+        moving.forEach(el => { el.classList.remove('settled'); el.classList.add('in'); });
       };
 
-      // Two lines plus a direction test. Open at 40% up the window, close at 55% — and only close
-      // while actually scrolling up. The 15%-of-a-window dead zone between the lines, together with
-      // the direction test, is what stops a small scroll chattering it open and shut; keeping the
-      // lines close together is what makes the fold-up happen while the grid is still in frame.
-      let lastY = window.scrollY;
+      // ── ROLLING BACK UP ──
+      // Two separate things, both read straight off the scroll position so they reverse the
+      // instant you do.
+      //
+      //   1. DRIFT. The grid is pulled against the page as the section crosses the window, so
+      //      the list outruns the scroll and the bottom of it comes up to meet you. The pull is
+      //      a share of the grid's own height, which is what keeps it proportionate now the
+      //      list runs to 36 tiles instead of 24.
+      //   2. FOLD. A tile shuts once it has gone above the fold line near the top of the window,
+      //      and opens again the moment it drops back below it — so what you have passed closes
+      //      behind you, and scrolling back down brings it straight back.
+      const DRIFT   = 0.075;                     // share of grid height the list is pulled by
+      const DRIFT_MAX = 220;                     // px, so a very long list never pulls too far
+      // How many tiles are open is a function of HOW FAR DOWN THE PAGE IS, not of where each
+      // tile happens to sit. That one choice is what gets the direction right: scrolling down
+      // the count rises and rows open from the first one on, scrolling up it falls and rows
+      // shut from the last one back — so the roll ends on the first row, and it reverses the
+      // instant you do, from wherever it had got to. ROLL_SPEED above 1 is what makes the list
+      // open and shut faster than the page is moving.
+      const ROLL_SPEED = 1.6;
+      // A tile is also held shut until it has risen clear of the bottom of the window, so the
+      // list BUILDS off the bottom edge as you scroll down instead of arriving already made.
+      // On a phone the grid runs eighteen rows deep — far longer than the window — so without
+      // this everything past the first screenful simply slid past fully formed.
+      const BOTTOM_AT = 0.88;                    // share of the window height
+
+      // The pull is capped at four fifths of the section's own bottom padding, so the grid only
+      // ever moves into space the section already owns. It can never reach down into what comes
+      // after it, whatever the list grows to.
+      // gridH is the LAYOUT height, taken once. getBoundingClientRect().height is not usable
+      // here: it grows and shrinks with the children's rotateX as they fold, so reading the
+      // progress off it made the grid appear to change size mid-scroll and the count jittered
+      // by a couple of tiles. offsetHeight ignores transforms, which is exactly what is wanted.
+      let amp = 0, gridH = 0;
+      const measure = () => {
+        gridH = grid.offsetHeight;
+        const pad = parseFloat(getComputedStyle(grid.parentElement).paddingBottom) || 0;
+        amp = Math.min(DRIFT_MAX, gridH * DRIFT, pad * 0.8);
+      };
+
+      // The drift moves the grid, and the grid's position is what the count is read from — so
+      // left alone the two feed into each other and the count wobbles by a tile or two
+      // mid-scroll. Both are taken from the grid's UNTRANSFORMED top instead, by subtracting
+      // the drift already applied. Same number every frame for a given scroll position.
+      let curRoll = 0;
       const check = () => {
         const r = grid.getBoundingClientRect();
         const h = window.innerHeight;
-        const y = window.scrollY;
-        const goingUp = y < lastY - 1;
-        lastY = y;
-        if (!open && r.top < h * 0.40) setOpen(true);
-        else if (open && goingUp && r.top > h * 0.55) setOpen(false);
+        const top = r.top - curRoll;             // where the grid actually sits in the layout
+        if (!open && top < h * 0.40) setOpen();
+
+        // Progress of the grid across the window: 0 as it comes in at the bottom, 1 once it has
+        // gone off the top. The pull is a half sine over that, so it is zero at both ends and
+        // strongest in the middle — the list outruns the page while you are looking at it, and
+        // the section is back on its own layout before its bottom edge comes into frame. That
+        // is what keeps LISTEN AND WATCH hard up against the last row at every scroll position.
+        const span = h + gridH;
+        const q = Math.max(0, Math.min(1, 1 - (top + gridH) / span));
+        curRoll = -amp * Math.sin(Math.PI * q);
+        grid.style.setProperty('--roll', curRoll.toFixed(1) + 'px');
+
+        // Marked BEFORE the wave is allowed to run, not after. .rolled only bites once a tile
+        // is .settled, so setting it early costs nothing — but leaving it until afterwards
+        // meant all thirty-six hinged open and then a dozen of them snapped shut a frame
+        // later, which is a glitch rather than a reveal.
+        // q: 0 with the grid still below the window, 1 once it has gone off the top
+        const N = guestEls.length;
+        const qq = Math.max(0, Math.min(1, (h - top) / (h + gridH)));
+        const openCount = Math.max(0, Math.min(N, Math.round(qq * N * ROLL_SPEED)));
+        // Two conditions, and a tile has to clear both to be open: it has to be within the
+        // count the scroll has reached, AND it has to have come up past the bottom line. The
+        // first is what shuts the list from the back on the way up; the second is what makes
+        // it assemble off the bottom edge on the way down.
+        // A tile's position is taken from offsetTop, NOT from its bounding rect. A shut tile
+        // is rotated 82 degrees, which moves its rect — so testing the rect against the line
+        // asks a tile that has just folded whether it should still be folded, and gets a
+        // different answer. offsetTop is the layout position and no transform touches it, so
+        // the test gives the same answer every frame. r.top carries the drift, which is what
+        // the eye sees, and offsetTop is measured once per layout rather than per frame.
+        const floor = h * BOTTOM_AT;
+        for (let k = 0; k < N; k++) {
+          const el = guestEls[k];
+          const shut = k >= openCount || (r.top + el.offsetTop) > floor;
+          if (shut !== el.classList.contains('rolled')) el.classList.toggle('rolled', shut);
+        }
       };
+
       let pending = false;
       const queue = () => { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; check(); }); } };
       window.addEventListener('scroll', queue, { passive: true });
-      let rt;                                    // the row runs 4-up or 2-up, so recheck after a resize
+      let rt;                                    // the row runs 4-up or 2-up, so remeasure after a resize
       window.addEventListener('resize', () => {
         clearTimeout(rt);
-        rt = setTimeout(() => { markFirstRow(); check(); }, 150);
+        rt = setTimeout(() => { measure(); check(); }, 150);
       }, { passive: true });
-      if (document.fonts && document.fonts.ready) document.fonts.ready.then(markFirstRow);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { measure(); check(); });
+      measure();
       check();
     }
   }
@@ -1922,7 +1984,17 @@
           title: 'Play and experience a simulated show call cue',
           meta:  '3840 \u00d7 2160',
           href:  'showcall.html',
-          overlay: true }
+          overlay: true },
+        // c: 11 — the Discord invite. Appended rather than inserted, because the SHOW stack
+        // addresses slides by index (c: 0 and c: 1 are GFX 1 Slide 1 and Slide 2) and inserting
+        // ahead of them would silently re-point the show call's own graphics. Its place in the
+        // rotation is set in LOOP below, not here.
+        { label: 'Discord invite',
+          kind:  'COMMUNITY',
+          dates: 'discord.gg',
+          title: 'Join the ProAV POD Discord For Real-Time Conversations With Colleagues!',
+          meta:  'The ProAV Podcast \u00b7 Discord',
+          href:  'https://discord.gg/RNjuq9HTV' }
       ];
 
       // THE CUE STACK.
@@ -2009,9 +2081,12 @@
       // more than two slates before picture comes back.
       // Ten slates in date order with the two clips a third and two thirds of the way round,
       // so the wall never runs more than five slates before picture comes back. A full lap is
-      // twelve items, a little under two minutes.
+      // thirteen items, a little over two minutes — the Discord invite sits second, directly
+      // after the show call, so it is the first thing the wall offers once the show call has
+      // had its turn.
       const LOOP = [
         { kind: 'slide', c: 10, hold: WALL_BEAT },  // the show call — the wall opens on it
+        { kind: 'slide', c: 11, hold: WALL_BEAT },  // the Discord invite, second, straight after it
         { kind: 'video', v: 0, hold: WALL_BEAT },
         { kind: 'slide', c: 0, hold: WALL_BEAT },   // 2026-12-07  Aquilon L3
         { kind: 'slide', c: 1, hold: WALL_BEAT },   // 2027-01-13  Millumin
@@ -2036,6 +2111,34 @@
       const cardDates = document.querySelector('.wall-card-dates');
       const cardTitle = document.querySelector('.wall-card-title');
       const cardMeta  = document.querySelector('.wall-card-meta');
+      const cardSlate = document.querySelector('.wall-card-slate');
+
+      // ── A LONG TITLE HAS TO STAY ON THE LIT PANEL ──────────────────────────────────────
+      // The wall is a parallelogram: its top-left corner is cut 10.24% down and its
+      // bottom-left 9.9% up. A title that wraps to four lines on a phone pushed the COMMUNITY
+      // slate above the top edge and the meta line below the bottom one, so both sat on the
+      // hero background instead of on the panel. The card's own padding cannot buy that back
+      // — at 390px there is less room between the two cut edges than the column needs.
+      // The TITLE alone steps down until the whole column fits between those two edges.
+      // Nothing is dropped and no title is capped: a short slate never moves, because the
+      // loop below does not run when the column already fits.
+      function fitCardTitle() {
+        if (!card || card.hidden || !cardTitle || !cardSlate || !cardMeta) return;
+        cardTitle.style.fontSize = '';                 // always measure from the CSS size
+        const h = card.getBoundingClientRect().height;
+        if (!h) return;
+        const room = h - h * 0.1024 - h * 0.0990;      // between the two clipped edges
+        const span = () => cardMeta.getBoundingClientRect().bottom -
+                           cardSlate.getBoundingClientRect().top;
+        let fs = parseFloat(getComputedStyle(cardTitle).fontSize);
+        const floor = fs * 0.6;                        // past this it stops being a headline
+        let guard = 40;
+        while (span() > room && fs > floor && guard--) {
+          fs -= 0.5;
+          cardTitle.style.fontSize = fs.toFixed(1) + 'px';
+        }
+      }
+      window.addEventListener('resize', fitCardTitle, { passive: true });
       const cue = document.querySelector('.wall-cue');
       const cueBuilds = document.querySelector('.wall-cue-builds');
       const dotsWrap = document.querySelector('.wall-dots');
@@ -2048,6 +2151,17 @@
       const seqCodeEl = document.querySelector('.wall-seq-code');
       const tcTrt = document.querySelector('.wall-tc-trt');
       let holdTimer = 0;
+      // Every slide hold goes through armHold, so the wall has one place that knows what it is
+      // waiting on and how long is left. That is what makes it possible to stop the rotation
+      // under a hover or a held finger and then carry on from where it was, rather than
+      // restarting the slide the visitor was halfway through reading.
+      let holdDone = null, holdMs = 0, holdAt = 0;
+      const armHold = (fn, ms) => {
+        holdDone = fn; holdMs = ms; holdAt = Date.now();
+        clearTimeout(holdTimer);
+        holdTimer = wallHeld ? 0 : setTimeout(fn, ms);
+      };
+      let wallHeld = false;
       // a cue schedules several timers at once, so leaving one behind would have an old
       // cue still laying builds onto whatever the wall moved on to
       let cueTimers = [];
@@ -2905,12 +3019,61 @@
       }
 
       // ── SWIPE, ON A TOUCH SCREEN ────────────────────────────────────────────────────────
+      // ── HOLDING THE WALL ──────────────────────────────────────────────────────────────
+      // A visitor who has stopped to read a slate should not have it taken off them. On a
+      // mouse, hovering the dot strip holds the wall. Under a finger there is no hover, so the
+      // equivalent is pressing and holding the wall itself — the same gesture people already
+      // use to stop a story on a phone. Either way the time remaining on the slide is kept, so
+      // letting go carries on from where it was instead of restarting the slide.
+      //
+      // A clip is held by pausing it: it carries its own clock, and its 'pause'/'play'
+      // listeners already stop and restart the timecode readout.
+      const holdWall = () => {
+        if (wallHeld || showAt >= 0) return;     // nothing to hold during the show's cue stack
+        wallHeld = true;
+        if (holdTimer) {
+          holdMs = Math.max(0, holdMs - (Date.now() - holdAt));
+          clearTimeout(holdTimer); holdTimer = 0;
+        }
+        if (cur && cur.kind === 'video' && !vid.paused) { heldClip = true; vid.pause(); }
+        if (dotsWrap) dotsWrap.classList.add('is-held');
+      };
+      const releaseWall = () => {
+        if (!wallHeld) return;
+        wallHeld = false;
+        if (dotsWrap) dotsWrap.classList.remove('is-held');
+        if (heldClip) { heldClip = false; vid.play().catch(() => {}); }
+        else if (holdDone) { holdAt = Date.now(); holdTimer = setTimeout(holdDone, holdMs); }
+      };
+      let heldClip = false;
+
+      // Restart whatever is on the wall on a full hold, used after a manual jump.
+      const bumpHold = () => {
+        if (wallHeld || showAt >= 0 || !holdDone) return;
+        holdMs = WALL_BEAT;
+        holdAt = Date.now();
+        clearTimeout(holdTimer);
+        holdTimer = setTimeout(holdDone, holdMs);
+      };
+
+      // Mouse only. A touch also fires pointerenter, and on a touchscreen that enter never gets
+      // a matching leave — the wall would stop dead on the first tap and never start again.
+      if (dotsWrap) {
+        dotsWrap.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') holdWall(); });
+        dotsWrap.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') releaseWall(); });
+      }
+
       // The dots are how you move between items with a mouse; a thumb expects to swipe.
-      // Only touch events are bound, so this is a phone and tablet affordance by nature and
-      // nothing is added for a mouse.
+      //
+      // POINTER events, not touch events. Touch events only ever fire on a phone or tablet,
+      // which left a touchscreen Mac or a touchscreen PC with no way to swipe the wall at all
+      // — the window is desktop-sized, so it got the desktop's mouse affordances and nothing
+      // else. Pointer events report what the input actually was, so the gesture follows the
+      // finger rather than the screen size. Mouse is filtered out on purpose: dragging a
+      // mouse across the wall should not move it, that is what the dots are for.
       //
       // Bound to .hero, NOT to the wall: .hero-screen is pointer-events:none so the wordmark
-      // painted over it stays clickable, which means the wall never receives a touch. The
+      // painted over it stays clickable, which means the wall never receives the pointer. The
       // start point is tested against the wall's own rect instead.
       //
       // Horizontal only. Anything steeper is the page being scrolled and is left alone, and
@@ -2922,31 +3085,50 @@
         if (!heroEl || !stage) return;
         const MIN = 40;        // px of travel before it counts as a swipe at all
         const SLOPE = 1.4;     // how much more horizontal than vertical it has to be
-        let x0 = 0, y0 = 0, live = false;
+        const HOLD_AFTER = 260; // ms a finger has to stay put before it counts as a hold
+        let x0 = 0, y0 = 0, live = false, held = false, holdT = 0, id = -1;
 
-        heroEl.addEventListener('touchstart', e => {
-          if (e.touches.length !== 1) { live = false; return; }
-          const t = e.touches[0], r = stage.getBoundingClientRect();
-          live = t.clientX >= r.left && t.clientX <= r.right &&
-                 t.clientY >= r.top  && t.clientY <= r.bottom;
-          x0 = t.clientX; y0 = t.clientY;
+        const finger = e => e.pointerType === 'touch' || e.pointerType === 'pen';
+
+        heroEl.addEventListener('pointerdown', e => {
+          if (!finger(e)) return;
+          const r = stage.getBoundingClientRect();
+          live = e.clientX >= r.left && e.clientX <= r.right &&
+                 e.clientY >= r.top  && e.clientY <= r.bottom;
+          if (!live) return;
+          id = e.pointerId; x0 = e.clientX; y0 = e.clientY; held = false;
+          // press and hold is the touchscreen's answer to hovering a dot
+          clearTimeout(holdT);
+          holdT = setTimeout(() => { held = true; holdWall(); }, HOLD_AFTER);
         }, { passive: true });
 
-        heroEl.addEventListener('touchend', e => {
-          if (!live) return;
-          live = false;
-          const t = e.changedTouches[0];
-          const dx = t.clientX - x0, dy = t.clientY - y0;
+        // moving past the swipe threshold means this was never a hold
+        heroEl.addEventListener('pointermove', e => {
+          if (!live || e.pointerId !== id || held) return;
+          if (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10) clearTimeout(holdT);
+        }, { passive: true });
+
+        const end = e => {
+          if (!live || e.pointerId !== id) return;
+          live = false; clearTimeout(holdT);
+          if (held) { held = false; releaseWall(); return; }   // a hold is not a swipe
+          const dx = e.clientX - x0, dy = e.clientY - y0;
           if (Math.abs(dx) < MIN || Math.abs(dx) < Math.abs(dy) * SLOPE) return;
           // The show is a written cue stack: there is nothing to swipe between while it runs,
           // which is the same reason the dots are hidden for its whole length. A swipe during
           // the show does nothing rather than throwing the visitor out of it.
           if (showAt >= 0) return;
-          // suppress the click the browser fires after the touch, or a swipe that started on
+          // suppress the click the browser fires after the gesture, or a swipe that started on
           // the show-call slate would also open the show
           swipedJustNow = true;
           setTimeout(() => { swipedJustNow = false; }, 400);
           go(dx < 0 ? i + 1 : i - 1);          // swipe left for the next item, right for the last
+        };
+        heroEl.addEventListener('pointerup', end, { passive: true });
+        heroEl.addEventListener('pointercancel', e => {
+          if (!live || e.pointerId !== id) return;
+          live = false; clearTimeout(holdT);
+          if (held) { held = false; releaseWall(); }
         }, { passive: true });
       })();
 
@@ -2956,7 +3138,10 @@
         b.className = 'wall-dot';
         b.setAttribute('aria-label', 'Show ' +
           (item.kind === 'video' ? VIDEOS[item.v].name : SLIDES[item.c].label));
-        b.addEventListener('click', () => { endShow(); go(n); });
+        // Choosing a slide and then having it taken away two seconds later is the same
+        // complaint as the rotation moving while you read. A manual jump buys the slide a
+        // full beat of its own, whichever input made it.
+        b.addEventListener('click', () => { endShow(); go(n); bumpHold(); });
         if (dotsWrap) dotsWrap.appendChild(b);
         return b;
       });
@@ -3035,7 +3220,7 @@
           if (tcWrap) tcWrap.hidden = true;     // the burn-in names a clip, not a cue
           clearReady(true);
           if (cue) runCue(item, done);
-          else holdTimer = setTimeout(done, 1000);
+          else armHold(done, 1000);
           return;
         }
         // NOTE: the cue card is NOT hidden here. Whatever is on the wall stays up until the
@@ -3066,13 +3251,14 @@
               cardMeta.textContent = s.meta;
               card.classList.remove('is-out');   // never inherit the press's fade
               card.hidden = false;
+              fitCardTitle();                    // keep the column inside the panel's cut edges
             }
             if (tcWrap) tcWrap.hidden = true;   // the burn-in names a clip, not a slide
             // the hold and the standby are both measured from when the slide is actually up,
             // not from when the call for it began
             if (item.ready) cueTimers.push(setTimeout(
               () => callReady(item.ready, 0), item.ready.after));
-            holdTimer = setTimeout(done, item.hold);
+            armHold(done, item.hold);
           };
           if (item.call) {
             callReady(item.call, 2600, put);       // content waits for the word GO

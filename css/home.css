@@ -52,6 +52,13 @@
   padding: 132px 0 56px;   /* 108 + 24: clearance under the nav */
   overflow: hidden;
   min-height: 100svh;
+  /* The wall is swiped with a pointer, not with touch events, so that a touchscreen Mac or
+     PC gets the gesture too — they report a desktop-sized window and were being handed the
+     mouse affordances only. Pointer events come with a catch touch events do not have: while
+     touch-action is auto the browser claims a horizontal drag for panning and fires
+     pointercancel, so the swipe never reaches pointerup. pan-y hands the horizontal axis to
+     the page and keeps vertical scrolling with the browser. */
+  touch-action: pan-y;
 }
 
 .hero::before {

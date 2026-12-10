@@ -280,7 +280,10 @@
   bottom: calc(9.9% + 7px);
   display: flex;
   align-items: center;
-  gap: 0;
+  /* 6px apart, not touching. The dot is 13px and the ring the held state draws around it is
+     another 3px each side — at a zero gap that ring sat on top of its neighbours, which is
+     the collision. It also gives the finger pad below room to be as wide as the pitch. */
+  gap: 6px;
   pointer-events: auto;
   /* lies on the wall's plane, like the burn-in: the clip path takes the bottom edge down
      9.90% of the panel's height across its width, a constant 2.215deg at 750/293 */
@@ -304,10 +307,34 @@
   place-items: center;
 }
 
+/* A 13px dot is a fine target for a pointer and a hopeless one for a finger — Apple asks for
+   44pt and these are a third of that. The dot keeps its size; an invisible pad is thrown
+   around it instead, so the thing you can hit is 44px tall while the thing you can see has
+   not moved. Laid out with position so it takes no space in the strip: pushing the dots
+   apart would have changed how the row reads. */
 .wall-dot::after {
   content: "";
   position: absolute;
-  inset: -7px -4px;
+  /* The pad grows DOWN from the dot's own top edge and never upward. Centring it on the dot
+     put 22px of it back over the card — on a 390px phone the wall is only 130px tall, so that
+     band sat across the card's title and swallowed the tap that should follow the card's link.
+     Below the dots is dead wall, which is the only direction a 44px pad can go.
+     Width is exactly the pitch — the dot plus the gap — so a pad can never overlap its
+     neighbour and send the tap to the dot next door. */
+  left: 50%;
+  top: 0;
+  right: auto;
+  bottom: auto;
+  width: 19px;        /* the 13px dot plus the 6px gap: exactly the pitch, so no overlap */
+  height: 44px;
+  transform: translateX(-50%);
+}
+
+/* While the rotation is held the strip says so, quietly — otherwise a wall that has simply
+   stopped looks like a wall that has broken. */
+.wall-dots.is-held .wall-dot.is-on {
+  box-shadow: 0 0 0 3px rgba(245, 245, 240, 0.22);
+  border-radius: 50%;
 }
 
 .wall-dot::before {
@@ -332,7 +359,7 @@
 @media (max-width: 720px) {
   .wall-dots { right: calc(2.2% + 4px); bottom: calc(9.9% + 5px); }
   .wall-dot { width: 16px; height: 16px; }
-  .wall-dot::after { inset: -10px -6px; }
+  .wall-dot::after { width: 22px; }   /* the pitch here: 16px dot + 6px gap */
 }
 
 @media (prefers-reduced-motion: reduce) {
