@@ -1,6 +1,18 @@
 /* Design tokens — colors, type families, borders. Change a value here and it changes everywhere. */
 
 :root {
+  /* THE PAGE IS DARK, AND THE BROWSER HAS TO BE TOLD. This changes no colour the site draws.
+     It changes the furniture the BROWSER draws, which no stylesheet here touches:
+       • scrollbars — nothing styles them anywhere in this project, so they are light on
+         every page today, and the rubber-band over-scroll shows a light canvas with them;
+       • autofill — Chrome and Safari fill the contact form and the search boxes with their
+         light-mode wash;
+       • the caret, the selection highlight and the spell-check underline in every text field.
+     It does NOT touch the date inputs (.sf-date-input in css/signal-flow.css already declares
+     color-scheme: dark) or the contact form's fields (css/contact.css paints those itself).
+     The search boxes are background: transparent, so the page's black already shows through. */
+  color-scheme: dark;
+
   /* layout shell — the widest the content column grows before it stops and centres.
      This was hardcoded as 1440px in five separate rules across three stylesheets; it is one
      number now. Lower it to bring the content back into a narrower column. */
