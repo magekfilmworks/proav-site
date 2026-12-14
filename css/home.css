@@ -901,6 +901,96 @@
   border: 0;
 }
 
+/* ═══ THE SHOW CALL, AS AUDIO ═══════════════════════════════════════════════════════════
+   A playout strip in the Listen slot: transport, the waveform as the scrub bar, a level
+   meter under it, and timecode rather than minutes — the same burn-in the wall carries in
+   the video, which is what ties this block to the rest of the page.
+
+   IT KEEPS THE 175px. That height is the one an Apple Podcasts player takes, and the embed
+   is still sitting commented out in index.html waiting on a SHOW_ID. Fitting the strip
+   inside it means the day the feed goes live, swapping one for the other moves nothing. */
+.sc-strip {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.sc-strip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--graphite-light);
+}
+.sc-strip-code {
+  color: var(--signal-white);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;   /* the frame digits must not jitter the row */
+}
+
+.sc-strip-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+}
+
+.sc-play {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--signal-white);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+.sc-play:hover,
+.sc-play:focus-visible { border-color: var(--tungsten-amber); background: rgba(255,156,61,0.10); }
+.sc-play:focus-visible { outline: 2px solid var(--data-cyan); outline-offset: 3px; }
+.sc-play svg { width: 16px; height: 16px; fill: currentColor; display: block; }
+.sc-play .sc-ico-pause { display: none; }
+.sc-strip.is-playing .sc-play .sc-ico-play { display: none; }
+.sc-strip.is-playing .sc-play .sc-ico-pause { display: block; }
+
+.sc-scrub {
+  flex: 1;
+  min-width: 0;        /* or the canvas refuses to shrink and pushes the column wide */
+  height: 100%;
+  cursor: pointer;
+}
+.sc-scrub:focus-visible { outline: 2px solid var(--data-cyan); outline-offset: 2px; }
+.sc-wave { display: block; width: 100%; height: 100%; }
+
+.sc-meter { display: block; width: 100%; height: 6px; flex: none; }
+
+@media (max-width: 720px) {
+  .sc-strip { padding: 12px 12px; gap: 8px; }
+  .sc-strip-top { font-size: 9px; letter-spacing: 0.12em; }
+  .sc-strip-code { font-size: 10.5px; }
+  .sc-play { width: 40px; height: 40px; }
+  .sc-strip-row { gap: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-play { transition: none; }
+}
+
 /* the tags above an audio player are labels, not buttons */
 .watch-seg-tag {
   cursor: default;
