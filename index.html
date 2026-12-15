@@ -513,7 +513,7 @@
        stands on its own at /showcall. Clicking opens it in the overlay. -->
   <div class="video-card showcall-card reveal">
     <div class="watch-segments" aria-hidden="true">
-      <span class="watch-seg-tag active" data-seg="backstage">SHOW CALL</span>
+      <span class="watch-seg-tag active" data-seg="backstage">WATCH</span>
       <span class="watch-seg-tag">3840 &times; 2160</span>
     </div>
     <div class="showcall-poster" role="button" tabindex="0"
@@ -529,17 +529,21 @@
       <div class="showcall-poster-line line-b">A SIMULATED SHOW CALL CUE</div>
     </div>
     <div class="video-meta">
-      <div class="video-eyebrow backstage">SHOW CALL</div>
+      <div class="video-eyebrow backstage">WATCH</div>
       <div class="video-title">Play and experience a simulated show call cue</div>
+      <!-- Static, unlike Recordings. That page builds its chips from data-tags because it is
+           a filtered library; here there are two fixed cards and nothing to filter.
+           #backstage is the show's segment: the show call is a backstage piece, which is also
+           why the eyebrow carries the `backstage` class. -->
+      <div class="watch-item-tags"><span class="watch-hash">#proavpodcast</span><span class="watch-hash">#backstage</span></div>
     </div>
   </div>
   </div>
 
     <div class="audio-slot reveal">
       <div class="watch-segments" aria-hidden="true">
-        <span class="watch-seg-tag" data-seg="mainstage">MAINSTAGE</span>
-        <span class="watch-seg-tag active" data-seg="backstage">BACKSTAGE</span>
-        <span class="watch-seg-tag" data-seg="cloud">CLOUD</span>
+        <span class="watch-seg-tag active" data-seg="backstage">LISTEN</span>
+        <span class="watch-seg-tag">04:57</span>
       </div>
       <div class="audio-embed">
         <!-- THE SHOW CALL, AS AUDIO. The holding graphic that sat here was a static bar
@@ -580,6 +584,7 @@
       <div class="video-meta">
         <div class="video-eyebrow backstage">LISTEN</div>
         <div class="video-title">Listen to the simulated show call</div>
+        <div class="watch-item-tags"><span class="watch-hash">#proavpodcast</span><span class="watch-hash">#backstage</span></div>
       </div>
     </div>
   </div>
