@@ -229,6 +229,42 @@
         <div class="watch-item-tags"></div>
       </div>
     </div>
+
+    <!-- THE SAME SHOW, AS AUDIO. The card beside this one plays the picture; this one plays
+         the call. It is the Listen slot's strip from index.html, lifted without a change —
+         the two pages never render it at the same time, so the ids cannot collide. -->
+    <div class="video-card watch-item reveal" data-tags="#proavpodcast">
+      <div class="watch-segments" aria-hidden="true">
+        <span class="watch-seg-tag active" data-seg="backstage">LISTEN</span>
+        <span class="watch-seg-tag">04:57</span>
+      </div>
+      <div class="audio-embed">
+        <div class="sc-strip" id="scStrip">
+          <div class="sc-strip-top">
+            <span>Show call &middot; TRT 00:04:57</span>
+            <span class="sc-strip-code" id="scCode">00:00:00;00</span>
+          </div>
+          <div class="sc-strip-row">
+            <button type="button" class="sc-play" id="scPlay" aria-label="Play the show call">
+              <svg class="sc-ico-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              <svg class="sc-ico-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+            </button>
+            <div class="sc-scrub" id="scScrub" role="slider" tabindex="0"
+                 aria-label="Seek through the show call"
+                 aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <canvas class="sc-wave" id="scWave"></canvas>
+            </div>
+          </div>
+          <canvas class="sc-meter" id="scMeter"></canvas>
+          <audio id="scAudio" src="images/showcall-audio.m4a" preload="metadata"></audio>
+        </div>
+      </div>
+      <div class="video-meta">
+        <div class="video-eyebrow backstage">LISTEN</div>
+        <div class="video-title">Listen to the simulated show call</div>
+        <div class="watch-item-tags"></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -720,6 +756,178 @@
     modal.classList.remove('open');
     document.body.style.overflow = '';
   }
+</script>
+<!-- ═══ THE SHOW CALL, AS AUDIO ═══════════════════════════════════════════════════════
+     The Listen slot's playout strip. Self-contained: it touches nothing outside #scStrip,
+     fires no cue, and does not know the LED wall exists. -->
+<script>
+(function () {
+  var strip = document.getElementById('scStrip');
+  if (!strip) return;
+
+  // 900 peaks measured off images/showcall-audio.m4a and written in here at build time, so
+  // the waveform is on screen in the first frame instead of after a 6.5MB decode.
+  var PEAKS = {"dur": 297.43, "peak": [0.0, 0.0, 0.0, 0.025, 0.404, 0.224, 0.401, 0.323, 0.391, 0.236, 0.388, 0.225, 0.266, 0.239, 0.058, 0.0, 0.446, 0.194, 0.308, 0.3, 0.192, 0.266, 0.276, 0.13, 0.175, 0.441, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.014, 0.338, 0.261, 0.339, 0.335, 0.244, 0.316, 0.141, 0.001, 0.307, 0.339, 0.142, 0.243, 0.319, 0.09, 0.341, 0.304, 0.0, 0.074, 0.137, 0.18, 0.178, 0.172, 0.136, 0.156, 0.182, 0.135, 0.166, 0.313, 0.243, 0.044, 0.013, 0.006, 0.002, 0.002, 0.001, 0.034, 0.139, 0.158, 0.116, 0.14, 0.137, 0.139, 0.13, 0.173, 0.097, 0.344, 0.308, 0.078, 0.02, 0.008, 0.005, 0.002, 0.001, 0.042, 0.14, 0.122, 0.125, 0.108, 0.108, 0.115, 0.151, 0.128, 0.072, 0.323, 0.198, 0.061, 0.012, 0.006, 0.004, 0.002, 0.001, 0.305, 0.274, 0.031, 0.013, 0.27, 0.245, 0.043, 0.017, 0.015, 0.017, 0.018, 0.017, 0.022, 0.039, 0.031, 0.02, 0.023, 0.027, 0.046, 0.024, 0.027, 0.04, 0.034, 0.044, 0.031, 0.049, 0.065, 0.074, 0.079, 0.085, 0.092, 0.208, 0.179, 0.217, 0.285, 0.264, 0.039, 0.01, 0.005, 0.003, 0.019, 0.029, 0.025, 0.026, 0.025, 0.039, 0.041, 0.026, 0.032, 0.031, 0.049, 0.027, 0.033, 0.046, 0.036, 0.043, 0.046, 0.042, 0.081, 0.052, 0.12, 0.182, 0.147, 0.155, 0.276, 0.11, 0.024, 0.01, 0.004, 0.003, 0.002, 0.091, 0.117, 0.098, 0.087, 0.075, 0.088, 0.1, 0.123, 0.103, 0.088, 0.085, 0.122, 0.145, 0.12, 0.099, 0.135, 0.09, 0.128, 0.144, 0.18, 0.197, 0.182, 0.234, 0.208, 0.307, 0.352, 0.304, 0.291, 0.279, 0.243, 0.263, 0.213, 0.203, 0.219, 0.257, 0.145, 0.244, 0.264, 0.172, 0.225, 0.148, 0.218, 0.197, 0.134, 0.223, 0.138, 0.246, 0.234, 0.233, 0.318, 0.148, 0.212, 0.146, 0.242, 0.229, 0.554, 0.435, 0.299, 0.278, 0.286, 0.183, 0.1, 0.09, 0.237, 0.191, 0.108, 0.08, 0.097, 0.197, 0.172, 0.082, 0.07, 0.141, 0.223, 0.181, 0.16, 0.133, 0.206, 0.213, 0.207, 0.158, 0.13, 0.099, 0.118, 0.134, 0.124, 0.17, 0.121, 0.124, 0.126, 0.104, 0.167, 0.117, 0.107, 0.124, 0.15, 0.152, 0.098, 0.106, 0.108, 0.15, 0.126, 0.083, 0.039, 0.024, 0.018, 0.018, 0.018, 0.027, 0.024, 0.023, 0.031, 0.036, 0.029, 0.032, 0.032, 0.058, 0.067, 0.053, 0.04, 0.057, 0.081, 0.07, 0.059, 0.049, 0.067, 0.073, 0.051, 0.044, 0.026, 0.049, 0.052, 0.046, 0.064, 0.064, 0.075, 0.116, 0.086, 0.059, 0.067, 0.091, 0.082, 0.076, 0.071, 0.073, 0.073, 0.432, 0.131, 0.068, 0.076, 0.086, 0.085, 0.063, 0.08, 0.128, 0.124, 0.129, 0.101, 0.081, 0.184, 0.186, 0.176, 0.189, 0.172, 0.193, 0.13, 0.148, 0.136, 0.08, 0.055, 0.042, 0.041, 0.044, 0.072, 0.06, 0.068, 0.059, 0.09, 0.106, 0.091, 0.072, 0.079, 0.085, 0.116, 0.084, 0.061, 0.061, 0.092, 0.074, 0.094, 0.083, 0.421, 0.224, 0.286, 0.138, 0.169, 0.573, 0.39, 0.468, 0.184, 0.254, 0.501, 0.414, 0.227, 0.135, 0.102, 0.374, 0.466, 0.04, 0.2, 0.482, 0.087, 0.549, 0.316, 0.106, 0.093, 0.545, 0.135, 0.507, 0.516, 0.059, 0.059, 0.483, 0.074, 0.053, 0.397, 0.096, 0.072, 0.334, 0.081, 0.064, 0.371, 0.094, 0.042, 0.388, 0.061, 0.012, 0.006, 0.351, 0.286, 0.351, 0.389, 0.407, 0.017, 0.395, 0.041, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.031, 0.5, 0.416, 0.324, 0.264, 0.253, 0.117, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.293, 0.384, 0.403, 0.228, 0.124, 0.289, 0.413, 0.013, 0.378, 0.066, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.39, 0.398, 0.298, 0.414, 0.22, 0.248, 0.19, 0.033, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.335, 0.382, 0.054, 0.349, 0.312, 0.027, 0.374, 0.068, 0.0, 0.06, 0.086, 0.116, 0.114, 0.11, 0.111, 0.132, 0.142, 0.125, 0.133, 0.145, 0.138, 0.058, 0.035, 0.091, 0.125, 0.116, 0.12, 0.135, 0.121, 0.14, 0.166, 0.148, 0.124, 0.08, 0.138, 0.121, 0.119, 0.124, 0.11, 0.062, 0.07, 0.107, 0.108, 0.111, 0.102, 0.094, 0.135, 0.102, 0.225, 0.201, 0.19, 0.148, 0.156, 0.14, 0.141, 0.155, 0.206, 0.2, 0.119, 0.134, 0.116, 0.122, 0.174, 0.158, 0.132, 0.122, 0.101, 0.064, 0.071, 0.156, 0.143, 0.135, 0.161, 0.139, 0.171, 0.158, 0.118, 0.122, 0.094, 0.063, 0.041, 0.138, 0.23, 0.206, 0.258, 0.254, 0.209, 0.171, 0.207, 0.151, 0.17, 0.184, 0.293, 0.177, 0.164, 0.16, 0.133, 0.109, 0.136, 0.242, 0.239, 0.137, 0.158, 0.147, 0.139, 0.144, 0.24, 0.273, 0.253, 0.179, 0.21, 0.265, 0.258, 0.188, 0.18, 0.085, 0.078, 0.079, 0.06, 0.057, 0.06, 0.062, 0.061, 0.06, 0.063, 0.06, 0.056, 0.052, 0.058, 0.084, 0.077, 0.075, 0.094, 0.078, 0.054, 0.06, 0.076, 0.082, 0.081, 0.066, 0.082, 0.08, 0.06, 0.063, 0.082, 0.098, 0.106, 0.088, 0.073, 0.061, 0.075, 0.067, 0.096, 0.076, 0.091, 0.067, 0.127, 0.111, 0.067, 0.078, 0.087, 0.079, 0.087, 0.109, 0.097, 0.14, 0.097, 0.091, 0.088, 0.091, 0.083, 0.058, 0.065, 0.069, 0.093, 0.105, 0.062, 0.058, 0.025, 0.02, 0.018, 0.022, 0.024, 0.019, 0.019, 0.013, 0.009, 0.008, 0.047, 0.527, 0.395, 0.265, 0.092, 0.072, 0.066, 0.073, 0.075, 0.07, 0.077, 0.074, 0.075, 0.098, 0.125, 0.098, 0.085, 0.078, 0.084, 0.098, 0.143, 0.116, 0.113, 0.095, 0.092, 0.1, 0.105, 0.111, 0.091, 0.105, 0.107, 0.1, 0.112, 0.166, 0.165, 0.109, 0.119, 0.115, 0.123, 0.098, 0.088, 0.172, 0.159, 0.124, 0.107, 0.123, 0.093, 0.097, 0.105, 0.132, 0.144, 0.101, 0.121, 0.145, 0.11, 0.116, 0.17, 0.139, 0.149, 0.187, 0.172, 0.208, 0.222, 0.203, 0.289, 0.268, 0.262, 0.268, 0.256, 0.201, 0.167, 0.095, 0.089, 0.083, 0.056, 0.062, 0.065, 0.063, 0.077, 0.089, 0.07, 0.094, 0.089, 0.065, 0.071, 0.079, 0.099, 0.078, 0.106, 0.086, 0.096, 0.064, 0.445, 0.115, 0.074, 0.06, 0.097, 0.098, 0.081, 0.1, 0.077, 0.079, 0.076, 0.102, 0.129, 0.063, 0.062, 0.056, 0.052, 0.059, 0.094, 0.08, 0.073, 0.078, 0.077, 0.076, 0.083, 0.064, 0.055, 0.054, 0.068, 0.058, 0.073, 0.048, 0.054, 0.049, 0.045, 0.057, 0.047, 0.047, 0.036, 0.04, 0.014, 0.007, 0.005, 0.004, 0.003, 0.389, 0.32, 0.343, 0.214, 0.32, 0.582, 0.416, 0.425, 0.266, 0.284, 0.254, 0.215, 0.188, 0.256, 0.249, 0.536, 0.587, 0.312, 0.467, 0.477, 0.257, 0.644, 0.328, 0.137, 0.054, 0.518, 0.103, 0.536, 0.373, 0.019, 0.503, 0.506, 0.31, 0.327, 0.504, 0.247, 0.268, 0.566, 0.34, 0.439, 0.314, 0.115, 0.205, 0.428, 0.052, 0.017, 0.003, 0.0, 0.0, 0.489, 0.502, 0.243, 0.137, 0.248, 0.287, 0.202, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]};
+
+  var au = document.getElementById('scAudio');
+  var btn = document.getElementById('scPlay');
+  var scrub = document.getElementById('scScrub');
+  var code = document.getElementById('scCode');
+  var wave = document.getElementById('scWave');
+  var meter = document.getElementById('scMeter');
+  if (!au || !btn || !scrub || !wave || !meter) return;
+
+  var CSS = getComputedStyle(document.documentElement);
+  var tok = function (n, f) { return (CSS.getPropertyValue(n) || '').trim() || f; };
+  var AMBER = tok('--tungsten-amber', '#FF9C3D');
+  var CYAN  = tok('--data-cyan', '#2AD9EC');
+  var WHITE = tok('--signal-white', '#F5F5F0');
+  var GRAPH = tok('--graphite', '#4A4A52');
+  var RED   = tok('--tally-red', '#FF3B30');
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function fit(c) {
+    var r = c.getBoundingClientRect();
+    var d = Math.min(window.devicePixelRatio || 1, 2);
+    if (!r.width || !r.height) return null;
+    c.width = Math.round(r.width * d);
+    c.height = Math.round(r.height * d);
+    var x = c.getContext('2d');
+    x.setTransform(d, 0, 0, d, 0, 0);
+    return { ctx: x, w: r.width, h: r.height };
+  }
+
+  // The bar width comes from the number of bars the stride actually produces, so the
+  // drawing always spans the full canvas. A fixed bar width leaves the tail empty whenever
+  // the stride rounds up.
+  function drawWave() {
+    var o = fit(wave); if (!o) return;
+    var ctx = o.ctx, w = o.w, h = o.h, mid = h / 2;
+    var played = au.duration ? au.currentTime / au.duration : 0;
+    ctx.clearRect(0, 0, w, h);
+    var n = PEAKS.peak.length;
+    var slots = Math.max(1, Math.floor(w / 3));
+    var stride = Math.max(1, Math.ceil(n / slots));
+    var bars = Math.ceil(n / stride);
+    var step = w / bars;
+    var barW = Math.max(1.25, step - 1);
+    for (var i = 0, k = 0; i < n; i += stride, k++) {
+      var v = 0;
+      for (var j = i; j < Math.min(n, i + stride); j++) if (PEAKS.peak[j] > v) v = PEAKS.peak[j];
+      var bh = Math.max(1.5, v * (h * 0.9));
+      var x = k * step;
+      ctx.fillStyle = ((x + step / 2) / w) <= played ? AMBER : GRAPH;
+      ctx.fillRect(x, mid - bh / 2, barW, bh);
+    }
+    if (played > 0 && played < 1) { ctx.fillStyle = CYAN; ctx.fillRect(Math.min(w - 2, played * w), 0, 2, h); }
+  }
+
+  // ── the meter ─────────────────────────────────────────────────────────────────────
+  var ac = null, an = null, buf = null, hold = 0;
+  function graph() {
+    if (ac) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      ac = new AC();
+      an = ac.createAnalyser(); an.fftSize = 1024;
+      ac.createMediaElementSource(au).connect(an);
+      an.connect(ac.destination);
+      buf = new Float32Array(an.fftSize);
+    } catch (e) { ac = null; an = null; }
+  }
+  function level() {
+    if (!an || !an.getFloatTimeDomainData) return 0;
+    an.getFloatTimeDomainData(buf);
+    var pk = 0;
+    for (var i = 0; i < buf.length; i++) { var v = buf[i] < 0 ? -buf[i] : buf[i]; if (v > pk) pk = v; }
+    if (pk <= 0) return 0;
+    var db = 20 * Math.log10(pk);           // floored at -60, where a meter stops being useful
+    return db < -60 ? 0 : Math.min(1, (db + 60) / 60);
+  }
+  function drawMeter(lv) {
+    var o = fit(meter); if (!o) return;
+    var ctx = o.ctx, w = o.w, h = o.h, segs = 64, gap = 2;
+    ctx.clearRect(0, 0, w, h);
+    var sw = (w - gap * (segs - 1)) / segs, lit = lv * segs;
+    for (var i = 0; i < segs; i++) {
+      var frac = (i + 1) / segs, on = i < lit;   // -6dBFS sits at 0.9 on a -60..0 scale
+      ctx.fillStyle = on ? (frac > 0.9 ? RED : (frac > 0.72 ? AMBER : CYAN))
+                         : (frac > 0.9 ? 'rgba(255,59,48,0.20)'
+                            : (frac > 0.72 ? 'rgba(255,156,61,0.18)' : 'rgba(245,245,240,0.12)'));
+      ctx.fillRect(i * (sw + gap), 0, sw, h);
+    }
+    hold = Math.max(lv, hold - 0.006);
+    if (hold > 0.01) { ctx.fillStyle = WHITE; ctx.fillRect(Math.min(w - 2, hold * w), 0, 2, h); }
+  }
+
+  function timecode(t) {
+    t = Math.max(0, t || 0);
+    var f = Math.floor((t % 1) * 30), ss = Math.floor(t) % 60,
+        mm = Math.floor(t / 60) % 60, hh = Math.floor(t / 3600);
+    function p(n) { return n < 10 ? '0' + n : String(n); }
+    return p(hh) + ':' + p(mm) + ':' + p(ss) + ';' + p(f);
+  }
+
+  var raf = 0, slow = 0;
+  function frame() {
+    code.textContent = timecode(au.currentTime);
+    scrub.setAttribute('aria-valuenow',
+      String(Math.round(au.duration ? (au.currentTime / au.duration) * 100 : 0)));
+    drawWave();
+    drawMeter(au.paused ? (hold = 0) : level());
+    if (!au.paused && !reduce) raf = requestAnimationFrame(frame);
+  }
+  function stopLoops() { cancelAnimationFrame(raf); raf = 0; clearInterval(slow); slow = 0; }
+
+  au.addEventListener('play', function () {
+    strip.classList.add('is-playing');
+    btn.setAttribute('aria-label', 'Pause the show call');
+    if (ac && ac.state === 'suspended') ac.resume();
+    stopLoops();
+    if (reduce) slow = setInterval(frame, 250); else frame();
+  });
+  au.addEventListener('pause', function () {
+    strip.classList.remove('is-playing');
+    btn.setAttribute('aria-label', 'Play the show call');
+    stopLoops(); frame();
+  });
+  au.addEventListener('ended', function () { au.currentTime = 0; frame(); });
+  au.addEventListener('seeked', frame);
+  au.addEventListener('loadedmetadata', frame);
+
+  btn.addEventListener('click', function () {
+    graph();                      // built inside the press, which is what makes it legal
+    if (au.paused) { var pr = au.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    else au.pause();
+  });
+
+  function seekTo(frac) {
+    if (!au.duration) return;
+    au.currentTime = Math.max(0, Math.min(1, frac)) * au.duration;
+    frame();
+  }
+  var dragging = false;
+  function at(e) { var r = scrub.getBoundingClientRect(); return (e.clientX - r.left) / r.width; }
+  scrub.addEventListener('pointerdown', function (e) {
+    dragging = true; try { scrub.setPointerCapture(e.pointerId); } catch (err) {} seekTo(at(e));
+  });
+  scrub.addEventListener('pointermove', function (e) { if (dragging) seekTo(at(e)); });
+  scrub.addEventListener('pointerup', function () { dragging = false; });
+  scrub.addEventListener('pointercancel', function () { dragging = false; });
+  scrub.addEventListener('keydown', function (e) {
+    if (!au.duration) return;
+    var d = e.key === 'ArrowRight' ? 5 : (e.key === 'ArrowLeft' ? -5 : 0);
+    if (!d) return;
+    e.preventDefault();
+    au.currentTime = Math.max(0, Math.min(au.duration, au.currentTime + d));
+    frame();
+  });
+
+  addEventListener('resize', function () { drawWave(); drawMeter(au.paused ? 0 : level()); }, { passive: true });
+  frame();
+})();
 </script>
 </body>
 </html>
