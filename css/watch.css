@@ -34,17 +34,8 @@
    serves the row under the intro, the series band and the card meta, so a tag
    reads identically everywhere it appears. */
 
-.watch-hash {
-  display: inline-block;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.04em;
-  color: var(--data-cyan);
-  background: rgba(42, 217, 236, 0.08);
-  border: 1px solid rgba(42, 217, 236, 0.22);
-  border-radius: 999px;
-  padding: 4px 11px;
-}
+/* .watch-hash and .watch-item-tags moved to css/components.css — Episodes uses them too,
+   and index.html does not load this sheet. */
 
 .watch-hashes {
   display: flex;
@@ -116,12 +107,7 @@
    two halves inside it need no padding of their own. */
 .watch-item .showcall-poster-row .showcall-poster-line { padding: 0; }
 
-.watch-item-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
-}
+/* .watch-item-tags is in css/components.css */
 
 /* ─── empty states ──────────────────────────────────────────────────────
    Shown where a band has nothing in it yet. An honest empty beats a fake tile:
