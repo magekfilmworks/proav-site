@@ -143,9 +143,9 @@
     .cd-until { font-size: 11px; letter-spacing: 0.2em; }
   }
 
-  /* The wall's title is underlined on the site because the card is a link. Nothing on this page
-     is clickable, so the underline would be a promise the page cannot keep. */
-  .wall-card-title { text-decoration: none; }
+  /* The .wall-card-title override that used to sit here is GONE. It killed the underline
+     because nothing on this page was clickable; every slate is a real link now, so the
+     site's own underline is honest again and the site's rule is left to do its job. */
 </style>
 </head>
 <body>
@@ -153,29 +153,77 @@
 <header class="hero" id="top">
   <h1 class="sr-only">ProAV Podcast — Mainstage, Backstage, Cloud. Coming December 2026.</h1>
 
-  <!-- The LED wall, holding one slate and nothing else: no clip, no rotation, no dots, no link.
-       The markup is the site's, with the card's text written in rather than filled by a script. -->
+  <!-- THE LED WALL, LIFTED FROM THE SITE VERBATIM. Markup, engine and card data are the
+       site's own (index.html on main) and are NOT edited here: the splash is the site's
+       header, so the wall has to be the site's wall or it drifts the first time the real one
+       changes. Rotation, clips, dots, swipe and the cue stack all come along with it. -->
   <div class="hero-screen">
     <div class="screen-content">
-      <span class="wall-card">
+      <!-- No `loop`: the playlist in the script below advances on `ended`. -->
+      <!-- No `autoplay`: the wall opens on its invitation and plays nothing until the show
+           whether that is a clip or a card. With autoplay here the tag's own src played first
+           and the card never got its turn at the top of the rotation. -->
+      <video id="wall-video" src="images/hero-artemis-v1.mp4" muted playsinline webkit-playsinline preload="auto" aria-hidden="true"></video>
+      <!-- One shell; the script fills it from whichever card the wall is on, so a new class is
+           an entry in SLIDES below and needs no markup of its own. -->
+      <a class="wall-card" hidden target="_blank" rel="noopener">
         <span class="wall-card-slate">
-          <span class="wall-card-kind">COMMUNITY</span>
-          <span class="wall-card-dates">discord.gg</span>
+          <span class="wall-card-kind">CLASS</span>
+          <span class="wall-card-dates"></span>
         </span>
-        <span class="wall-card-title">Join the ProAV POD Discord For Real-Time Conversations With Colleagues!</span>
-        <span class="wall-card-meta">The ProAV Podcast &middot; Discord</span>
-      </span>
+        <span class="wall-card-title"></span>
+        <span class="wall-card-meta"></span>
+      </a>
+      <!-- The cue call, on the wall. Two beats — the standby, then the take — and on the take
+           the page's DIM cue actually fires. The wall is not illustrating a cue; it is calling
+           one the page obeys. Filled from the SHOW cue stack below, like the card above. -->
+            <!-- NO INVITATION. The wall is a display board: it rolls its classes and clips from the
+           first frame and nothing is laid over them. The show call it used to launch now lives
+           in the 4K window, opened from the text link in Episodes. -->
+      <!-- A call given while something else is still on the wall — over a running clip, or
+           over a slide being read. It does not replace what is up; it sits beside it on the
+           right, which is the whole point of a standby. -->
+      <div class="wall-ready" hidden aria-live="polite">
+        <span class="wall-ready-line"></span>
+      </div>
+      <div class="wall-cue" hidden aria-live="polite">
+        <!-- Builds are appended here, not swapped: build 2 arrives under build 1 with build 1
+             still on the wall, so the standby is still readable when the take lands. The cue
+             carries no slate — the standby is the first thing on the wall. -->
+        <span class="wall-cue-builds"></span>
+      </div>
     </div>
+    <!-- Timecode burn-in. A sibling of .screen-content rather than a child, so the 46% opacity
+         the picture carries on phones does not dim it. Top-left: the one corner nothing masks,
+         and it balances the sound button opposite. -->
+    <!-- The sequence's own readout, on the wall's TOP edge — the mirror of the clip burn-in
+         below. Up while the show call is running, gone when it ends. -->
+    <div class="wall-seq" hidden aria-hidden="true">
+      <span class="wall-seq-name">SHOW CALL</span>
+      <span class="wall-seq-trt">TRT --:--:--</span>
+      <span class="wall-seq-code">00:00:00;00</span>
+    </div>
+    <div class="wall-tc" aria-hidden="true">
+      <span class="wall-tc-name">ARTEMIS I</span>
+      <span class="wall-tc-trt">TRT --:--:--</span>
+      <span class="wall-tc-code">00:00:00;00</span>
+    </div>
+    
+    
+    <!-- Jump between the wall's items. pointer-events:auto, since .hero-screen turns them off. -->
+    <div class="wall-dots" role="group" aria-label="Wall content"></div>
     <svg class="screen-frame" viewBox="150 28 750 293" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMaxYMid meet">
-      <defs>
-        <clipPath id="wallClip"><path d="M150 58 L900 28 L900 321 L150 292 Z"/></clipPath>
-        <pattern id="panels" width="26" height="26" patternUnits="userSpaceOnUse">
-          <path d="M26 0V26M0 26H26" stroke="#0B0B0D" stroke-opacity=".55" stroke-width="1.5"/><path d="M24.5 0V26M0 24.5H26" stroke="#F5F5F0" stroke-opacity=".13" stroke-width="1"/>
-        </pattern>
-      </defs>
-      <g clip-path="url(#wallClip)"><rect x="150" y="28" width="750" height="293" fill="url(#panels)"/></g>
-      <path d="M150 58 L900 28 L900 321 L150 292 Z" fill="none" stroke="#F5F5F0" stroke-opacity=".22" stroke-width="0.75"/>
-    </svg>
+  <defs>
+    <clipPath id="wallClip"><path d="M150 58 L900 28 L900 321 L150 292 Z"/></clipPath>
+    <pattern id="panels" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path d="M26 0V26M0 26H26" stroke="#0B0B0D" stroke-opacity=".55" stroke-width="1.5"/><path d="M24.5 0V26M0 24.5H26" stroke="#F5F5F0" stroke-opacity=".13" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <g clip-path="url(#wallClip)"><rect x="150" y="28" width="750" height="293" fill="url(#panels)"/></g>
+  <!-- A slim outline. The full-weight 1.5 stroke read as a bevelled edge over the seams;
+       this is half of it at a lower opacity, so the wall has an edge without a frame. -->
+  <path d="M150 58 L900 28 L900 321 L150 292 Z" fill="none" stroke="#F5F5F0" stroke-opacity=".22" stroke-width="0.75"/>
+</svg>
   </div>
 
   <div class="hero-word display">
@@ -395,5 +443,1627 @@
 })();
 </script>
 
+<!-- THE WALL ENGINE, VERBATIM FROM index.html ON main (the IIFE from
+     "THE SHOW, AND THE LOOP" through the end of the wall). It is self-contained: every
+     element it touches it looks up itself, and it shares no state with the scripts
+     above. DO NOT EDIT IT HERE. Re-lift it when the site's wall changes. -->
+<script>
+    (() => {
+      const vid = document.getElementById('wall-video');
+      const tc = document.querySelector('.wall-tc-code');
+      const tcWrap = document.querySelector('.wall-tc');
+      const nameEl = document.querySelector('.wall-tc-name');
+      const screenEl = document.querySelector('.screen-content');
+      if (!vid) return;
+
+      // ═══ THE SHOW, AND THE LOOP ═══════════════════════════════════════════════════════
+      // Two different things, deliberately kept apart.
+      //
+      //   SHOW  a written cue stack, run ONCE when the visitor starts the show. It is a
+      //         sequence, not a rotation: every step runs in order and then it is over.
+      //   LOOP  what the wall does for the rest of the visit, rotating forever.
+      //
+      // When SHOW ends, the house comes back to 100% and LOOP takes over. Nothing in SHOW is
+      // ever returned to and none of it gets a dot — a standby is called once, not every four
+      // minutes.
+      //
+      // Both clips are 29.97, so one drop-frame convention covers them.
+      const VIDEOS = [
+        { src: 'images/hero-artemis-v1.mp4', name: 'ARTEMIS I',         fps: 30000 / 1001, dur: 120.02 },
+        { src: 'images/hero-sun-v1.mp4',     name: 'SDO / SOLAR CYCLE', fps: 30000 / 1001, dur: 119.99 }
+      ];
+
+      const SLIDES = [
+        { label: 'Aquilon Level 3 class',
+          dates: '2026-12-07 \u2192 2026-12-11',
+          title: 'Aquilon Certified Operator Training, Level\u00a03',
+          meta:  'Buford, GA \u00b7 Analog Way Academy',
+          href:  'https://academy.analogway.com/in-person-certifications/nala---2026-12-07---livepremier-tm-presentation-systems---certification---level-3---u-s-a' },
+        { label: 'Millumin workshop class',
+          dates: '2027-01-13',
+          title: 'Millumin Operator Fundamentals Workshop',
+          meta:  'Las Vegas \u00b7 Evolve Academy',
+          href:  'https://evolveacademy.live/product/millumin/' },
+        // 2027, pulled from Analog Way Academy's in-person training schedule. Start dates only:
+        // the schedule lists each as 5 days but does not print an end date, and working one out
+        // would be inventing it. US sessions only — the schedule also carries ten more in
+        // Leighton Buzzard (UK) and Antony (France), including Level 1 and Level 2 in January.
+        { label: 'Aquilon Level 3 class',
+          dates: '2027-02-01',
+          title: 'Aquilon Certified Operator Training, Level\u00a03',
+          meta:  'Buford, GA \u00b7 Analog Way Academy',
+          href:  'https://academy.analogway.com/in-person-certifications/nala---2027-02-01---livepremier-tm-presentation-systems---certification---level-3-db024' },
+        { label: 'Aquilon Level 3 class',
+          dates: '2027-03-01',
+          title: 'Aquilon Certified Operator Training, Level\u00a03',
+          meta:  'Buford, GA \u00b7 Analog Way Academy',
+          href:  'https://academy.analogway.com/in-person-certifications/nala---2027-03-01---livepremier-tm-presentation-systems---certification---level-3' },
+        { label: 'Aquilon Level 3 class',
+          dates: '2027-03-15',
+          title: 'Aquilon Certified Operator Training, Level\u00a03',
+          meta:  'Buford, GA \u00b7 Analog Way Academy',
+          href:  'https://academy.analogway.com/in-person-certifications/nala---2027-03-15---livepremier-tm-presentation-systems---certification---level-3' },
+        // Evolve Academy's Pixera page lists its sessions WITHOUT a year ("February 11-13",
+        // "June 19-21", "December 7-9"). February and June have already passed in 2026, so
+        // 2027 is the only reading for those two. December 7-9 could be either, so it is not
+        // here — it needs confirming before it goes on the wall.
+        { label: 'Pixera operator class',
+          dates: '2027-02-11 \u2192 2027-02-13',
+          title: 'Pixera Operator Training',
+          meta:  'Las Vegas \u00b7 Evolve Academy',
+          href:  'https://evolveacademy.live/product/pixera/' },
+        { label: 'Pixera operator class',
+          dates: '2027-06-19 \u2192 2027-06-21',
+          title: 'Pixera Operator Training',
+          meta:  'Las Vegas \u00b7 Evolve Academy',
+          href:  'https://evolveacademy.live/product/pixera/' },
+        // Same as Pixera: Evolve prints "January 20 - 21" with no year, and January has gone
+        // in 2026, so 2027 is the only reading.
+        { label: 'Kairos operator class',
+          dates: '2027-01-20 \u2192 2027-01-21',
+          title: 'Panasonic Kairos Training',
+          meta:  'Las Vegas \u00b7 Evolve Academy',
+          href:  'https://evolveacademy.live/product/panasonic-kairos-training/' },
+        // The two sessions George linked. Each of these pages also lists an earlier date with
+        // no year — "December 8-9 Vegas" on the EIC course and "November 17-19 Orlando" on the
+        // projector course — which could be this year or next, so neither is on the wall.
+        { label: 'Panasonic EIC class',
+          dates: '2027-02-16 \u2192 2027-02-17',
+          title: 'Panasonic Camera EIC',
+          meta:  'Orlando \u00b7 Evolve Academy',
+          href:  'https://evolveacademy.live/product/panasonic-certified-camera-eic/' },
+        { label: 'Panasonic projection class',
+          dates: '2027-03-16 \u2192 2027-03-18',
+          title: 'Panasonic Projector Operations for Live Events',
+          meta:  'Orlando \u00b7 Evolve Academy',
+          href:  'https://evolveacademy.live/product/panasonic-certified-projection-specialist/' },
+        // THE SHOW CALL, as a slate in the cycle. Same shape as a class, with its own tag and
+        // an overlay flag: pressing it opens the 4K window in place rather than navigating.
+        { label: 'Show call',
+          kind:  'SHOW CALL',
+          dates: 'TRT 00:04:49',
+          title: 'Play and experience a simulated show call cue',
+          meta:  '3840 \u00d7 2160',
+          href:  'showcall.html',
+          overlay: true },
+        // c: 11 — the Discord invite. Appended rather than inserted, because the SHOW stack
+        // addresses slides by index (c: 0 and c: 1 are GFX 1 Slide 1 and Slide 2) and inserting
+        // ahead of them would silently re-point the show call's own graphics. Its place in the
+        // rotation is set in LOOP below, not here.
+        { label: 'Discord invite',
+          kind:  'COMMUNITY',
+          dates: 'discord.gg',
+          title: 'Join the ProAV POD Discord For Real-Time Conversations With Colleagues!',
+          meta:  'The ProAV Podcast \u00b7 Discord',
+          href:  'https://discord.gg/7AN8bcbWtv' }
+      ];
+
+      // THE CUE STACK.
+      //   cue     a full card on the wall, built line by line. The house cue.
+      //   video   a clip. `ready` fires a call on the right of the wall with N seconds left
+      //           in the clip — the way a standby is given while something is still running.
+      //   slide   a GFX slide. `call` is spoken as it comes up; `ready` fires one later,
+      //           part-way through, while the slide is still being read.
+      // {lvl} is filled from --cue1-level in the cue sheet (css/base.css) and printed as a
+      // percentage, so the number called is the number taken. Change the level there and the
+      // whole stack says the new figure by itself.
+      //
+      // THE RHYTHM — every number is a beat in ms, and nothing else sets the pace.
+      //   lead      before the first line of a cue card appears. The wall is empty for it.
+      //   beat      on each line: how long after the PREVIOUS line this one appears.
+      //   hold      after the last line, before the stack moves on.
+      //   remaining seconds left in a clip when its standby is called.
+      //   after     how far into a slide its standby is called.
+      // Seven cues. A cue with a standby and a GO is one step with two builds; a cue that is
+      // only a standby, or only a GO, rides the step it is called over — which is why CUE 3,
+      // 5 and 7's standbys are `ready` entries on a clip or a slide rather than cards of
+      // their own. A standby does not take the wall away from what is on it.
+      const SHOW = [
+        // ── CUE 1 ── the house
+        { kind: 'cue', label: 'CUE 1', lead: 1200, hold: 1800, builds: [
+            { beat: 0,    line: 'Standby to Take LOGO, Titles, and Elements to {lvl}' },
+            // the standby sits longer than the other beats, the way a real one does: it is
+            // held while everyone gets ready, and the GO is what breaks it
+            { beat: 2400, line: 'LOGO, Titles, and Elements to {lvl}, GO', take: 'cue1' }
+          ] },
+
+        // ── CUE 2 ── the standby only. Its GO lives on the clip below, NOT as a second build
+        // here, and that is the whole point: a build on a card is followed by the card's hold,
+        // so calling the GO here left six seconds between the word and the picture. A GO is
+        // called OVER the thing it starts — the clip is up on the frame the word lands.
+        // Both of its lines live on the card, stacked under CUE 1's, on the left. `go` on the
+        // second one hands to the clip on the word GO — so the call stays whole and in one
+        // place, and the picture still lands on the word.
+        { kind: 'cue', label: 'CUE 2', lead: 600, hold: 0, builds: [
+            { beat: 0,    line: 'Standby for Mitti Playback-Video 1' },
+            { beat: 2200, line: 'Mitti Playback-Video 1, GO', go: true }
+          ] },
+
+        // ── VIDEO 1 ── the operator counts it out; the caller calls CUE 3 over the top.
+        //    CUE 3 sits at 13s, not 15s: the operator has the 15 mark ("Fifteen seconds,
+        //    standby for count out") and the two would otherwise queue on top of each other.
+        //    No `out` call here — the count IS the lead-in, and the take happens on zero, the
+        //    way it does in the room. The caller confirms it as the slide lands.
+        { kind: 'video', v: 0, count: true,
+          ready: { remaining: 13, line: 'READY GFX 1.' } },
+
+        // ── CUE 4 ── slide 1, up on the clip's last frame, called as it lands
+        // ── CUE 5 ── the standby to advance, called while it is being read
+        // Taken ON the word, like every other cue on this stack. It used to be called over a
+        // slide already up — the count-out had run to zero, so the picture went in on zero and
+        // the caller's GO arrived two seconds behind it, calling a GO for something already on
+        // the wall. The clip holds its last frame through the line instead, and the slide
+        // lands on GO.
+        { kind: 'slide', c: 0, hold: 9000, call: 'GFX 1, Slide 1, GO.',
+          ready: { after: 4000, line: 'Standby to advance on GFX 1.' } },
+
+        // ── CUE 6 ── slide 2 up ── CUE 7 ── the standby for playback 2, called while it is read
+        { kind: 'slide', c: 1, hold: 10500, call: 'Advance GFX1, SLIDE 2, GO.',
+          ready: { after: 4000, line: 'Standby for Mitti Playback-Video 2' } },
+
+        // ── CUE 7, GO ── playback 2
+        { kind: 'video', v: 1, count: true, call: 'Mitti Playback-Video 2, GO' },
+
+        // ── THE SIGN-OFF ── the last thing the show says. On the card, on the left, like the
+        // cues that opened it. When it clears, the house comes back to 100% and the wall goes
+        // back to rotating — with the sound OFF, because the show the visitor unmuted for is
+        // over and nothing should keep playing at them.
+        { kind: 'cue', label: 'SIGN-OFF', lead: 700, hold: 2600, builds: [
+            { beat: 0, line: 'GREAT SHOW EVERY ONE, GREAT SHOW' }
+          ] }
+      ];
+
+      // What the wall does once the show has finished. Rotates forever; every item gets a dot.
+      // Every item holds for the same beat, so the wall turns over roughly every nine seconds
+      // whatever is on it. The clips are 2:00 each and are NOT cut short by this — they keep
+      // their place in wall time (see the clip clock below) and carry on from there.
+      const WALL_BEAT = 9500;
+      // The clips are spaced through the cards rather than bunched, so the wall never runs
+      // more than two slates before picture comes back.
+      // Ten slates in date order with the two clips a third and two thirds of the way round,
+      // so the wall never runs more than five slates before picture comes back. A full lap is
+      // thirteen items, a little over two minutes — the Discord invite sits second, directly
+      // after the show call, so it is the first thing the wall offers once the show call has
+      // had its turn.
+      const LOOP = [
+        { kind: 'slide', c: 10, hold: WALL_BEAT },  // the show call — the wall opens on it
+        { kind: 'slide', c: 11, hold: WALL_BEAT },  // the Discord invite, second, straight after it
+        { kind: 'video', v: 0, hold: WALL_BEAT },
+        { kind: 'slide', c: 0, hold: WALL_BEAT },   // 2026-12-07  Aquilon L3
+        { kind: 'slide', c: 1, hold: WALL_BEAT },   // 2027-01-13  Millumin
+        { kind: 'slide', c: 7, hold: WALL_BEAT },   // 2027-01-20  Kairos
+        { kind: 'slide', c: 2, hold: WALL_BEAT },   // 2027-02-01  Aquilon L3
+        { kind: 'slide', c: 5, hold: WALL_BEAT },   // 2027-02-11  Pixera
+        { kind: 'video', v: 1, hold: WALL_BEAT },
+        { kind: 'slide', c: 8, hold: WALL_BEAT },   // 2027-02-16  Panasonic EIC
+        { kind: 'slide', c: 3, hold: WALL_BEAT },   // 2027-03-01  Aquilon L3
+        { kind: 'slide', c: 4, hold: WALL_BEAT },   // 2027-03-15  Aquilon L3
+        { kind: 'slide', c: 9, hold: WALL_BEAT },   // 2027-03-16  Panasonic projection
+        { kind: 'slide', c: 6, hold: WALL_BEAT }    // 2027-06-19  Pixera
+      ];
+
+      let i = 0;              // index into LOOP, once the show is over
+      let showAt = -1;        // index into SHOW while it runs; -1 means the show is done
+      let showCalled = false; // the visitor pressed play, so the invitation has done its job
+      let cur = null;         // the step actually on the wall, from either list
+
+      const card = document.querySelector('.wall-card');
+      const cardKind  = document.querySelector('.wall-card-kind');
+      const cardDates = document.querySelector('.wall-card-dates');
+      const cardTitle = document.querySelector('.wall-card-title');
+      const cardMeta  = document.querySelector('.wall-card-meta');
+      const cardSlate = document.querySelector('.wall-card-slate');
+
+      // ── A LONG TITLE HAS TO STAY ON THE LIT PANEL ──────────────────────────────────────
+      // The wall is a parallelogram: its top-left corner is cut 10.24% down and its
+      // bottom-left 9.9% up. A title that wraps to four lines on a phone pushed the COMMUNITY
+      // slate above the top edge and the meta line below the bottom one, so both sat on the
+      // hero background instead of on the panel. The card's own padding cannot buy that back
+      // — at 390px there is less room between the two cut edges than the column needs.
+      // The TITLE alone steps down until the whole column fits between those two edges.
+      // Nothing is dropped and no title is capped: a short slate never moves, because the
+      // loop below does not run when the column already fits.
+      function fitCardTitle() {
+        if (!card || card.hidden || !cardTitle || !cardSlate || !cardMeta) return;
+        cardTitle.style.fontSize = '';                 // always measure from the CSS size
+        const h = card.getBoundingClientRect().height;
+        if (!h) return;
+        const room = h - h * 0.1024 - h * 0.0990;      // between the two clipped edges
+        const span = () => cardMeta.getBoundingClientRect().bottom -
+                           cardSlate.getBoundingClientRect().top;
+        let fs = parseFloat(getComputedStyle(cardTitle).fontSize);
+        const floor = fs * 0.6;                        // past this it stops being a headline
+        let guard = 40;
+        while (span() > room && fs > floor && guard--) {
+          fs -= 0.5;
+          cardTitle.style.fontSize = fs.toFixed(1) + 'px';
+        }
+      }
+      window.addEventListener('resize', fitCardTitle, { passive: true });
+      const cue = document.querySelector('.wall-cue');
+      const cueBuilds = document.querySelector('.wall-cue-builds');
+      const dotsWrap = document.querySelector('.wall-dots');
+      const audioNote = document.querySelector('.wall-audio-note');
+      const invite = document.querySelector('.wall-invite');
+      const ready = document.querySelector('.wall-ready');
+      const readyLine = document.querySelector('.wall-ready-line');
+      const seqEl = document.querySelector('.wall-seq');
+      const seqTrtEl = document.querySelector('.wall-seq-trt');
+      const seqCodeEl = document.querySelector('.wall-seq-code');
+      const tcTrt = document.querySelector('.wall-tc-trt');
+      let holdTimer = 0;
+      // Every slide hold goes through armHold, so the wall has one place that knows what it is
+      // waiting on and how long is left. That is what makes it possible to stop the rotation
+      // under a hover or a held finger and then carry on from where it was, rather than
+      // restarting the slide the visitor was halfway through reading.
+      let holdDone = null, holdMs = 0, holdAt = 0;
+      const armHold = (fn, ms) => {
+        holdDone = fn; holdMs = ms; holdAt = Date.now();
+        clearTimeout(holdTimer);
+        holdTimer = wallHeld ? 0 : setTimeout(fn, ms);
+      };
+      let wallHeld = false;
+      // a cue schedules several timers at once, so leaving one behind would have an old
+      // cue still laying builds onto whatever the wall moved on to
+      let cueTimers = [];
+
+      // Take a cue. The levels live in the cue sheet at the top of css/base.css, not here —
+      // this only says WHICH look is up. take() with no argument restores HOUSE, so a level
+      // comes back up as easily as it went down:  take('cue1')  …  take()
+      const take = c => {
+        const root = document.documentElement;
+        if (c) root.setAttribute('data-cue', c); else root.removeAttribute('data-cue');
+      };
+
+
+      // The level CUE 1 takes, read from the cue sheet rather than written out here, so the
+      // figure on the wall and the figure in the CSS cannot drift apart. 0.55 -> "55%".
+      const cueLevel = () => {
+        // The SPOKEN figure, not the level. --cue1-say is what the recording says; it is
+        // deliberately allowed to differ from --cue1-level, which is what the cue actually
+        // does. Falls back to the level if --cue1-say is ever removed.
+        const say = getComputedStyle(document.documentElement)
+          .getPropertyValue('--cue1-say').trim();
+        if (say) return say;
+        const raw = parseFloat(getComputedStyle(document.documentElement)
+          .getPropertyValue('--cue1-level'));
+        return (isFinite(raw) ? Math.round(raw * 100) : 55) + '%';
+      };
+
+      // ── CUE VO — PROTOTYPE ───────────────────────────────────────────────────────────────
+      // Calls the cue aloud with the browser's own speech synthesis. This is for judging
+      // timing and picking a voice, NOT for shipping: the voice is whatever the visitor's OS
+      // has, so it varies by machine and sounds like a system voice rather than an announcer.
+      // Replace with real audio files when the voice is chosen — see say() below for where.
+      //
+      // Nothing here has to fight the browser's autoplay rule. The show does not begin until
+      // the visitor presses the wall, and that press is the gesture that makes audio legal —
+      // so the cue is heard rather than hoped for, and the same holds when these lines are
+      // swapped for real recordings.
+      // ── THE RECORDED VOICES ──────────────────────────────────────────────────────────────
+      // 25 files in images/vo/, cut from one continuous read. The show caller is the male
+      // voice, the playback operator the female one.
+      //
+      // GO_AT is where the word GO begins inside the file, in seconds — MEASURED off each
+      // recording, not estimated. The picture is taken at that mark, so the cut lands on the
+      // word exactly as it does when a real operator is listening for it.
+      //
+      // Matching is on the line itself, normalised: case, punctuation and spacing are ignored
+      // so 'GFX 1' and 'GFX1' both find their file. A percentage is reduced to a placeholder,
+      // which means the two level lines match whatever --cue1-level says — but the recording
+      // says "55%". Change the level and those two files have to be re-recorded.
+      const VO_DIR = 'images/vo/';
+      const VO_KEY = s => String(s).toLowerCase().replace(/\d+\s*%/g, '#')
+                                   .replace(/[^a-z0-9#]+/g, '');
+      const VO_LINES = [
+        // line as it is called                                  file                        GO at
+        ['Standby to Take LOGO, Titles, and Elements to 55%', 'caller-01-standby-levels',     0   ],
+        ['LOGO, Titles, and Elements to 55%, GO',             'caller-02-take-levels',     2.88  ],
+        ['Standby for Mitti Playback-Video 1',                'caller-03-standby-pb1',        0   ],
+        ['Mitti Playback-Video 1, GO',                        'caller-04-pb1',             2.11  ],
+        ['READY GFX 1.',                                      'caller-05-ready-gfx1',         0   ],
+        ['GFX 1, Slide 1, GO.',                               'caller-06-gfx1-slide1',     2.05  ],
+        ['Standby to advance on GFX 1.',                      'caller-07-standby-advance',    0   ],
+        ['Advance GFX1, SLIDE 2, GO.',                        'caller-08-advance-slide2',  2.49  ],
+        ['Standby for Mitti Playback-Video 2',                'caller-09-standby-pb2',        0   ],
+        ['Mitti Playback-Video 2, GO',                        'caller-10-pb2',             2.08  ],
+        ['GREAT SHOW EVERY ONE, GREAT SHOW',                               'caller-11-thanks',             0   ],
+        ['One minute remaining',                              'op-60',                        0   ],
+        ['Fifty seconds',                                     'op-50',                        0   ],
+        ['Thirty',                                            'op-30',                        0   ],
+        ['Fifteen seconds. Standby for count out.',            'op-15',                        0   ],
+        ['Ten',   'op-10', 0], ['Nine', 'op-09', 0], ['Eight', 'op-08', 0],
+        ['Seven', 'op-07', 0], ['Six',  'op-06', 0], ['Five',  'op-05', 0],
+        ['Four',  'op-04', 0], ['Three','op-03', 0], ['Two',   'op-02', 0],
+        ['One',   'op-01', 0]
+      ];
+      const VO_MAP = (() => {
+        const m = new Map();
+        VO_LINES.forEach(([line, file, goAt]) => m.set(VO_KEY(line), { file, goAt }));
+        return m;
+      })();
+
+      const VO = (() => {
+        const synth = window.speechSynthesis;
+        // The recorded files do not need a speech engine, so a browser without one is no
+        // longer mute — it just has no fallback for a line that has no file.
+        const hasTTS = !!(synth && window.SpeechSynthesisUtterance);
+
+        // A SpeechSynthesisVoice carries no gender flag, so these are the voice NAMES the
+        // common platforms ship. Anything unmatched is still selectable by its own name.
+        // macOS ships a different voice set per release and Chrome adds its own on top, so a
+        // short name list silently misses — and a miss used to fall back by index, which is
+        // how the operator ended up sounding like the caller. Both lists are wide, and the
+        // fallback below prefers a voice that is NOT a known female over a blind index pick.
+        const FEMALE = /\b(samantha|ava|allison|susan|vicki|victoria|kathy|princess|agnes|karen|moira|tessa|fiona|serena|zoe|nicky|flo|grandma|shelley|sandy|noelle|google us english|google uk english female|zira|aria|jenny|michelle|catherine|hazel|linda|heather)\b/i;
+        const MALE   = /\b(alex|fred|tom|bruce|ralph|daniel|oliver|rishi|lee|aaron|arthur|gordon|eddy|reed|rocko|david|mark|guy|christopher|george|james|ryan|google uk english male)\b/i;
+
+        // macOS ships a set of NOVELTY voices — they are deliberately distorted, robotic or
+        // sung, and several have male-sounding names. Widening the male list to improve the
+        // odds pulled these in, and on a Mac with no Alex or Tom installed the operator came
+        // out as Bad News or Zarvox. That is the "broken up" voice. They are filtered out of
+        // the voice list entirely: no role should ever be cast from this set.
+        const NOVELTY = /\b(albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|jester|organ|trinoids|whisper|wobble|zarvox|superstar|grandma|grandpa|junior|princess|pipe organ|hysterical|alice|bruce\s*\(novelty\))\b/i;
+
+        // off until the visitor starts the show; audioMode() owns this from then on
+        // TWO VOICES. The show caller and the playback operator are different people, so they
+        // are different voices — but one browser has ONE speech engine and one queue, so they
+        // physically cannot talk at the same time. That is not a limitation worth fighting:
+        // on a real comms channel they take turns too. Each queued line carries its own voice.
+        let on = false, voice = null, voiceOp = null, rate = 1.03;
+        const queue = [];
+
+        // ── THE RECORDED LINE ──────────────────────────────────────────────────────────────
+        // WEB AUDIO, not an <audio> element. This matters only on iOS, and it is the third
+        // thing tried there.
+        //
+        //   25 elements, one per file  — iOS unlocks ONE element per gesture, so the visitor's
+        //                                press freed whichever spoke first and refused the rest.
+        //   one element, src swapped   — unlocked fine and spoke the opening cues, then went
+        //                                permanently silent the instant the first clip rolled:
+        //                                iOS takes the permission back when another media
+        //                                element starts, and it does not come back. Measured
+        //                                on the phone: the voice never returned, not even over
+        //                                the slides, where nothing else is playing.
+        //   Web Audio (here)           — an AudioContext is not a media element. It is unlocked
+        //                                once, by the same press, and the video cannot take
+        //                                that away. It also mixes WITH the clip instead of
+        //                                fighting it, which is what a comms channel does.
+        //
+        // The clock is better too: a buffer's position comes from ctx.currentTime, which is a
+        // sample clock, so the GO still lands on the word.
+        const AC = window.AudioContext || window.webkitAudioContext;
+        let actx = null;
+        const decoded = new Map();     // file -> Promise<AudioBuffer>
+        let liveSrc = null;            // the one source playing, so disable() can stop it
+
+        const ctxOf = () => {
+          if (!AC) return null;
+          if (!actx) { try { actx = new AC(); } catch (e) { actx = null; } }
+          return actx;
+        };
+
+        // Called INSIDE the press — the only moment iOS accepts. resume() plus one silent
+        // sample is what spends the gesture on the context. Nothing is heard.
+        const unlock = () => {
+          const c = ctxOf();
+          if (!c) return;
+          try {
+            if (c.state === 'suspended' && c.resume) c.resume();
+            const src = c.createBufferSource();
+            src.buffer = c.createBuffer(1, 1, 22050);
+            src.connect(c.destination);
+            src.start(0);
+          } catch (e) {}
+        };
+
+        const load = file => {
+          let p = decoded.get(file);
+          if (p) return p;
+          const c = ctxOf();
+          if (!c) return null;
+          p = fetch(VO_DIR + file + '.mp3')
+            .then(r => r.arrayBuffer())
+            .then(ab => new Promise((res, rej) => {
+              // the callback form as well as the promise form — older WebKit only has callbacks
+              const d = c.decodeAudioData(ab, res, rej);
+              if (d && d.then) d.then(res, rej);
+            }));
+          decoded.set(file, p);
+          return p;
+        };
+        // Fetch and decode all 25 on the press, so a GO never waits on the network.
+        const warm = () => { unlock(); VO_LINES.forEach(([, f]) => { try { load(f); } catch (e) {} }); };
+
+        function speakFile(hit, text, then, onGo, who) {
+          const c = ctxOf();
+          let went = false, closed = false, raf = 0;
+          const go = () => { if (!went) { went = true; if (onGo) onGo(); } };
+          const done = () => {
+            if (closed) return;
+            closed = true;
+            cancelAnimationFrame(raf);
+            clearTimeout(bail);
+            live = Math.max(0, live - 1);
+            if (then) then();
+            const nextUp = queue.shift();
+            if (nextUp) speak(nextUp[0], nextUp[1], nextUp[2], nextUp[3]);
+          };
+          const fail = () => { go(); done(); };
+          live++;
+          // A line that never arrives must not hold the show behind it.
+          const bail = setTimeout(fail, 9000);
+          const p = c && load(hit.file);
+          if (!p) { fail(); return; }
+
+          p.then(buf => {
+            if (closed) return;
+            if (c.state === 'suspended' && c.resume) c.resume();
+            const src = c.createBufferSource();
+            src.buffer = buf;
+            src.connect(c.destination);          // straight out: no ducking, no gain stage
+            liveSrc = src;
+            src.onended = () => { if (liveSrc === src) liveSrc = null; go(); done(); };
+            const t0 = c.currentTime;
+            src.start();
+            spoke = true;
+            clearTimeout(bail);
+            // THE GO IS READ OFF THE AUDIO CLOCK. ctx.currentTime is a sample clock, so the
+            // picture lands on the word under load as well as idle. GO_AT was measured off
+            // the recording.
+            const watch = () => {
+              if (closed) return;
+              if (onGo && hit.goAt > 0 && (c.currentTime - t0) >= hit.goAt) { go(); return; }
+              raf = requestAnimationFrame(watch);
+            };
+            watch();
+          }).catch(fail);
+        }
+
+        // Which engine says this line. A recording if there is one for it, the browser's own
+        // voice if there is not — so a line added to the cue stack before it has been recorded
+        // is still called aloud rather than silently skipped.
+        function speak(text, then, onGo, who) {
+          const hit = VO_MAP.get(VO_KEY(text));
+          if (hit) return speakFile(hit, text, then, onGo, who);
+          return speakTTS(text, then, onGo, who);
+        }
+
+        // Say one line now. Nothing calls this while she is still talking — say() queues
+        // instead — so there is no cancel here at all; a cancel is what cut her off.
+        function speakTTS(text, then, onGo, who) {
+          if (!hasTTS) {
+            if (onGo) onGo();
+            if (then) then();
+            const nextUp = queue.shift();
+            if (nextUp) speak(nextUp[0], nextUp[1], nextUp[2], nextUp[3]);
+            return;
+          }
+          try {
+            const u = new SpeechSynthesisUtterance(text);
+            // Resolve the operator HERE, not once at startup. getVoices() is empty on the
+            // first call in Chrome and fills in asynchronously, so an operator picked too
+            // early stays null — and `voiceOp || voice` then quietly hands his lines to the
+            // caller. That is why the count-out was coming back in the caller's voice.
+            if (who === 'op' && (!voiceOp || (voice && voiceOp.name === voice.name))) pickOp('female');
+            const v = who === 'op' ? (voiceOp || voice) : voice;
+            if (v) { u.voice = v; u.lang = v.lang; }
+            // the operator counts a touch quicker and flatter — it is a count, not a call
+            u.rate = who === 'op' ? rate + 0.04 : rate;
+            u.pitch = 1; u.volume = 1;
+            let went = false;
+            const go = () => { if (!went) { went = true; if (onGo) onGo(); } };
+
+            // THE GO LANDS INSIDE THE LINE, not between two of them.
+            // This used to speak the phrase and the word GO as separate utterances so the
+            // content could be fired on the second one. It worked, but speech synthesis puts
+            // an audible gap between utterances — so every cue ending in GO was chopped at
+            // the comma. One utterance now, with a `boundary` event watching the characters
+            // go by, and the content fires as the engine reaches the word.
+            const goAt = onGo ? String(text).search(/\bGO\b[.!]?\s*$/i) : -1;
+            if (goAt > 0) {
+              u.addEventListener('boundary', e => {
+                if (typeof e.charIndex === 'number' && e.charIndex >= goAt) go();
+              });
+            }
+            // NO ESTIMATED FALLBACK. There was one here that guessed where GO sat from the
+            // word count. The guess ran short, so it beat the real boundary event and took
+            // the picture before the word was spoken — a guess racing a fact wins often
+            // enough to be a bug, and an early take is worse than a late one.
+            // Where boundary events are not supported, `end` fires it instead. GO is always
+            // the last word of a line, so that lands within a breath of it.
+            // The clip is ducked under her and brought back when she stops — the caller talks
+            // over the program, the program does not vanish. `done` is guarded so a browser
+            // that fires both end and error cannot run it twice.
+            let closed = false;
+            const done = () => {
+              if (closed) return;
+              closed = true;
+              live = Math.max(0, live - 1);
+              if (then) then();
+              const nextUp = queue.shift();
+              if (nextUp) speak(nextUp[0], nextUp[1], nextUp[2], nextUp[3]);
+            };
+            live++;                    // counted at speak(), not at start, so a line queued
+                                       // behind this one cannot jump in before it begins
+            // NOT go() here. 'start' is the start of the LINE. It used to also be the word,
+            // back when GO was spoken as its own utterance — leaving it here after the lines
+            // were joined took the picture on the first syllable of the phrase.
+            u.addEventListener('start', () => { spoke = true; });
+            u.addEventListener('end', () => { go(); done(); });
+            u.addEventListener('error', () => { go(); done(); });
+            // A line that is never spoken must not hang the show behind it. Browsers do
+            // occasionally drop an utterance without firing either event, so this is the
+            // backstop: a generous estimate of how long the line could possibly take.
+            setTimeout(() => { go(); done(); }, 2500 + text.length * 120);
+            synth.speak(u);
+          } catch (e) {
+            live = Math.max(0, live - 1);
+            go();
+            if (then) then();
+            const nextUp = queue.shift();
+            if (nextUp) speak(nextUp[0], nextUp[1], nextUp[2], nextUp[3]);
+          }
+        }
+        // How many utterances are in the air. A count, not a flag: say() cancels the previous
+        // one, whose `end` fires after the new one's `start`, and a flag would unduck the clip
+        // the instant the new line began talking over it.
+        let live = 0;
+        // did a browser ever actually let an utterance BEGIN? speak() resolving tells us
+        // nothing — a blocked utterance is queued silently and simply never starts.
+        let spoke = false;
+        // English, and never a novelty voice — those are not people, they are sound effects.
+        const list = () => !hasTTS ? [] : synth.getVoices()
+          .filter(v => /^en/i.test(v.lang) && !NOVELTY.test(v.name));
+        const byKind = kind => {
+          const vs = list();
+          const re = kind === 'male' ? MALE : FEMALE;
+          const other = kind === 'male' ? FEMALE : MALE;
+          return vs.find(v => re.test(v.name))          // a name we know is this kind
+              || vs.find(v => !other.test(v.name))      // failing that, one we know is NOT the other
+              || vs[kind === 'male' ? 1 : 0] || null;   // last resort
+        };
+        const pick = who => {
+          if (!who) return voice;
+          voice = (who === 'male' || who === 'female')
+            ? byKind(who)
+            : list().find(v => v.name === who) || voice;
+          return voice;
+        };
+        // The operator is the other person, and must SOUND like another person. If the name
+        // lists do not match anything this machine has, byKind falls back by index and both
+        // roles can land on the same voice — two people with one voice is worse than an
+        // imperfect match, so take any other English voice rather than double up.
+        const pickOp = who => {
+          voiceOp = (who === 'male' || who === 'female')
+            ? byKind(who)
+            : list().find(v => v.name === who) || voiceOp;
+          if (voiceOp && voice && voiceOp.name === voice.name) {
+            // never two people with one voice: take anything that is not the caller, and
+            // prefer something that at least is not a known female
+            const vs = list().filter(v => v.name !== voice.name);
+            voiceOp = vs.find(v => MALE.test(v.name)) || vs.find(v => !FEMALE.test(v.name))
+                   || vs[0] || voiceOp;
+          }
+          return voiceOp;
+        };
+        // THE SHOW CALLER IS MALE, THE PLAYBACK OPERATOR FEMALE — the same way round as the
+        // recordings. This is only the fallback for a line with no file.
+        // voices load async in Chrome; getVoices() is empty on the first call
+        if (hasTTS && !list().length) synth.addEventListener('voiceschanged', () => { if (!voice) { pick('male'); pickOp('female'); } }, { once: true });
+        else if (hasTTS) { pick('male'); pickOp('female'); }
+
+        return {
+          ok: true,
+          get on() { return on; },
+          get spoke() { return spoke; },     // has this browser ever let the VO be heard?
+          enable() { on = true; if (hasTTS && !voice) pick('male'); },
+          warm,                              // pull the files down before they are needed
+          disable() {
+            on = false;
+            queue.length = 0;        // nothing waiting may speak after she has been stopped
+            live = 0;
+            try { synth.cancel(); } catch (e) {}
+            // and stop the recording mid-line, for the same reason
+            try { if (liveSrc) { liveSrc.onended = null; liveSrc.stop(); liveSrc = null; } }
+            catch (e) {}
+          },
+          pick, pickOp, list, rate: r => (rate = r),
+          // what the matcher thinks each voice is, so the bench can show its working
+          kindOf: n => MALE.test(n) ? 'male' : FEMALE.test(n) ? 'female' : 'unknown',
+          current: () => voice,
+          currentOp: () => voiceOp,
+          // ↓ the one place to swap in a real recording: play an <audio> here instead.
+          //   A file is under the same gesture rule, so keep the `start`/`error` reporting.
+          // `then` runs when she has finished the line — or at once if she never started,
+          // so a browser with no voice at all can never stall the show waiting for one.
+          //
+          // Calls QUEUE, they do not interrupt. A caller finishes the line she is on before
+          // starting the next one, and this is where that is enforced — the cue cards wait for
+          // her as well, but the calls over clips and slides are fired by the clock, and
+          // without this a short gap would cut her off mid-sentence.
+          // The screen is not held back by any of this: the cue light appears on its own beat,
+          // the voice catches up. The two are allowed to be a moment apart; they are not
+          // allowed to talk over each other.
+          //
+          // A line ending in GO is spoken as TWO utterances — the phrase, then the word — and
+          // `onGo` fires as that last word begins. That is the whole point of a GO: the
+          // operator hits play ON the word, so the phrase leads and only GO is simultaneous
+          // with the picture. Firing the content at the START of the line instead put the
+          // entire call over the top of an already-running clip.
+          // Split rather than listening for a word boundary, because boundary events are not
+          // reliable across browsers and a missed one would leave the content never shown.
+          say(text, then, onGo, who) {
+            if (!on || !text) { if (onGo) onGo(); if (then) then(); return; }
+            if (live > 0) {
+              // never let it back up without limit — a queue longer than this means the show
+              // has got away from the voice, and the newest call is the one that matters
+              if (queue.length > 3) queue.shift();
+              queue.push([text, then, onGo, who]);
+              return;
+            }
+            speak(text, then, onGo, who);
+          },
+
+          // The playback operator. Same queue, different voice — so a count never lands on top
+          // of a call, and a call never lands on top of a number.
+          op(text) { this.say(text, null, null, 'op'); }
+        };
+      })();
+
+      // Fade an element in. Two frames, not one: the element has to be PAINTED at opacity 0
+      // before the class lands, or the browser coalesces both into one style resolution, sees
+      // no change to animate, and the thing simply appears.
+      const fadeIn = el => requestAnimationFrame(() =>
+        requestAnimationFrame(() => el.classList.add('is-in')));
+
+      // ── THE GO IS HELD BACK ──────────────────────────────────────────────────────────────
+      // A call goes on the wall as the caller starts speaking, but the GO at the end of it
+      // does not: it stays off until the word is actually said, then CUTS on with the picture.
+      // That is the whole point of a GO — it is not part of the standby, it is the moment.
+      //
+      // The word is in the DOM from the start and only made invisible, so the slate is already
+      // the width it will end up. Taking it out of the flow instead would make the box grow
+      // sideways at the exact moment the eye is on the cut.
+      const GO_RE = /^([\s\S]*?)(\bGO\b)([.!]?\s*)$/i;
+      function writeCall(el, text) {
+        el.textContent = '';
+        const m = GO_RE.exec(String(text == null ? '' : text));
+        if (!m) { el.textContent = text == null ? '' : text; return null; }
+        el.appendChild(document.createTextNode(m[1]));
+        const go = document.createElement('span');
+        go.className = 'wall-go';
+        // Set INLINE, not left to the stylesheet. None of the CSS carries a version string,
+        // so a browser can serve a cached wall-card.css next to freshly deployed HTML — and
+        // with no .wall-go rule the word simply renders, which is the GO being on screen
+        // before it is called. An inline style cannot be missing.
+        go.style.display = 'none';
+        go.textContent = m[2] + m[3];
+        el.appendChild(go);
+        return go;
+      }
+      // How long the finished call stays on the wall after its GO has popped in. The picture
+      // is never delayed by it — only the call lingers, the way a caller's last word hangs
+      // for a moment on comms.
+      const GO_READ = 700;
+      // A video take gets LONGER, not shorter. The slate is sitting over a clip that has just
+      // started, so it is the one place the GO has to fight for attention — cutting it with
+      // the picture, or at the end of the spoken line, went by before the word could be read.
+      const GO_READ_CLIP = 1500;
+      let goHold = 0, goTimer = 0, cueGen = 0;
+      const lightGo = (el, hold) => {
+        if (!el) return;
+        el.classList.add('is-lit');
+        el.style.display = 'inline';     // inline, for the same reason writeCall hid it inline
+
+        goHold = performance.now() + (hold || GO_READ);
+      };
+      // Take a called element off the wall. If a GO popped in moments ago it waits out the
+      // rest of that beat first, so the word is actually seen; otherwise it goes on this
+      // frame. Its own handle, NOT cueTimers: a GO usually hands straight on to the next
+      // step, and the next step empties cueTimers — which would cancel this very wait.
+      function dropAfterGo(fn) {
+        const left = goHold - performance.now();
+        clearTimeout(goTimer);
+        if (left > 0) goTimer = setTimeout(fn, left); else fn();
+      }
+
+      // NO DUCKING. The clip's level is left exactly where it is while anyone is speaking —
+      // the voices sit over the programme at full, nothing dips under anything. (There was a
+      // ramp here that pulled the clip to 14% under every call; it is gone, not disabled.)
+
+      // ── THE AUDIO ────────────────────────────────────────────────────────────────────────
+      // Once the show starts, sound is simply ON: the clips play with their own audio and the
+      // voice ducks them when she calls. There is no mode where a clip runs silently, which is
+      // what made the clips mute through the whole show in the last build.
+      //   'off' — before the press. Nothing makes a sound.
+      //   'on'  — from the press onward. Clips audible, voice calling over them.
+      //   'show'— the show is over: clips keep their audio, the voice has nothing left to say.
+      let audioOn = false;
+      let noteTimer = 0;
+      function audioMode(mode) {
+        clearTimeout(noteTimer);
+        audioOn = mode !== 'off';
+        if (mode === 'on') VO.enable(); else VO.disable();
+        vid.muted = !audioOn;
+        if (audioOn) { try { vid.volume = 1; } catch (e) {} }
+
+        // The note tracks what is actually audible, so the screen cannot claim sound that is
+        // not playing — or stay quiet about sound that is.
+        if (!audioNote) return;
+        const audible = audioOn;
+        if (audible) {
+          audioNote.hidden = false;
+          audioNote.classList.remove('is-in');
+          fadeIn(audioNote);
+        } else {
+          // a cut, like the slate: off on this frame, so the screen never claims sound that
+          // has already stopped
+          audioNote.classList.remove('is-in');
+          audioNote.hidden = true;
+        }
+        syncAudioBtn();
+      }
+
+      // the speaker icon is a readout of the real state, never a second source of truth
+      function syncAudioBtn() {
+        const btn = document.querySelector('.wall-audio');
+        if (!btn) return;
+        const on = !vid.muted || VO.on;
+        btn.setAttribute('aria-pressed', String(on));
+        btn.setAttribute('aria-label', on ? 'Mute the show' : 'Turn on sound');
+      }
+
+      // Run a cue. Each build fades up on its own beat; the one being called is white and the
+      // ones above it step back to the wall's quiet grey, the way a called cue recedes on a
+      // comms display.
+      //
+      // EVERY build is put in the DOM up front, at opacity 0. That is not tidiness — the card
+      // is a centred flex column, so appending the take while the standby was already up
+      // re-centred the column and shoved the standby half a line upward as it arrived. Laying
+      // them all in first makes the layout final before anything is visible, so a build fades
+      // in where it will stay and nothing moves.
+      //
+      // The schedule is worked out up front as absolute offsets, so a beat is the gap the
+      // playlist says it is and cannot drift with however long the previous step took.
+      function runCue(item, done) {
+        cueGen++;          // a deferred hide from the previous card must not take this one
+        cueBuilds.textContent = '';
+        cue.hidden = false;
+
+        // A cue step finishes exactly once. A build marked `go` ends it on the word GO, which
+        // leaves its own beat and hold timers still pending behind it — without this guard
+        // those would fire afterwards and advance the stack a second time, skipping a step.
+        let finished = false;
+        const finish = () => { if (finished) return; finished = true; done(); };
+
+        const builds = item.builds || [];
+        const goEls = [];
+        const els = builds.map(build => {
+          const line = document.createElement('span');
+          line.className = 'wall-cue-line';     // no .is-in yet: present, sized, invisible
+          goEls.push(writeCall(line, (build.line || '').replace('{lvl}', cueLevel())));
+          cueBuilds.appendChild(line);
+          return line;
+        });
+
+        // A line is laid in when BOTH its beat has passed and she has finished the line
+        // before it. The beat is a minimum, not a deadline.
+        //
+        // This is why: say() interrupts, so a beat shorter than the line it follows cut her
+        // off mid-sentence — CUE 1's first line is 49 characters and its beat was 4.2s.
+        // Lengthening the beat would have fixed that one line and broken again at the next
+        // rewrite, so the voice gates the stack instead. Reword anything, as long as you like,
+        // and the call still finishes before the next one starts.
+        const BREATH = 280;                     // a beat of air between calls, not a hard cut
+        let n = 0;
+
+        const lay = () => {
+          els.forEach(el => el.classList.remove('is-live'));
+          els[n].classList.add('is-live');
+          fadeIn(els[n]);
+          const build = builds[n];
+
+          let spoken = false, waited = false;
+          const next = () => {
+            if (finished || !spoken || !waited) return;
+            n++;
+            if (n < builds.length) cueTimers.push(setTimeout(lay, BREATH));
+            else cueTimers.push(setTimeout(finish, item.hold || 0));
+          };
+          // The levels move on the WORD "GO", not when the line starts — the call leads, the
+          // cue lands on the word. VO.say speaks the phrase and the word as two utterances and
+          // fires this as the word begins; with no voice available it fires at once, so the
+          // cue can never be left uncalled.
+          // On the word GO: the levels move, and a build marked `go` hands straight on to the
+          // step it is calling, so the picture lands on the word instead of after the card's
+          // hold. Both lines stay on the card; only the wall underneath changes.
+          // The GO on the card lights on the word too, whether or not this build takes
+          // anything — so a line that ends in GO always reads as a standby until it is called.
+          const act = (build.take || build.go)
+            ? () => { if (build.take) take(build.take); if (build.go) finish(); }
+            : null;
+          const lit = goEls[n];
+          const onGo = (act || lit) ? () => { lightGo(lit); if (act) act(); } : null;
+          VO.say(els[n].textContent, () => { spoken = true; next(); }, onGo, build.who);
+          cueTimers.push(setTimeout(() => { waited = true; next(); },
+            n + 1 < builds.length ? (builds[n + 1].beat || 0) : 0));
+        };
+
+        cueTimers.push(setTimeout(lay, item.lead || 0));
+      }
+
+      const pad = (n, w) => String(Math.floor(n)).padStart(w, '0');
+
+      // ── TRT and the sequence clock ───────────────────────────────────────────────────────
+      // hms   a running time, as a playback system shows it: 00:04:31
+      // code  a timecode with frames at 29.97: 00:00:12;04
+      const hms = s => !isFinite(s) ? '--:--:--'
+        : pad(s / 3600, 2) + ':' + pad((s / 60) % 60, 2) + ':' + pad(s % 60, 2);
+      const code = (s, fps) => pad(s / 3600, 2) + ':' + pad((s / 60) % 60, 2) + ':' +
+        pad(s % 60, 2) + ';' + pad((s % 1) * fps, 2);
+
+      // The show's total running time, worked out from the cue stack itself rather than typed
+      // in — change a beat and the TRT corrects itself. Every number the stack waits on is
+      // counted: a cue's lead, its beats and its hold; a slide's hold; a clip's real duration.
+      // Clip durations are only known once their metadata has loaded, so TRT reads --:--:--
+      // until both are in rather than showing a figure that is wrong.
+      const clipLen = [NaN, NaN];
+      function seqTRT() {
+        let ms = 0, known = true;
+        for (const step of SHOW) {
+          if (step.kind === 'cue') {
+            ms += (step.lead || 0) + (step.hold || 0);
+            (step.builds || []).forEach(b => { ms += b.beat || 0; });
+          } else if (step.kind === 'slide') {
+            ms += step.hold || 0;
+          } else {
+            const d = clipLen[step.v];
+            if (isFinite(d)) ms += d * 1000; else known = false;
+          }
+        }
+        return known ? ms / 1000 : NaN;
+      }
+
+      // Read each clip's length without waiting for it to be its turn. preload="metadata" is a
+      // small range request, not the whole file, so this costs almost nothing and lets the TRT
+      // be right from the first frame of the show.
+      VIDEOS.forEach((v, n) => {
+        const probe = document.createElement('video');
+        probe.preload = 'metadata';
+        probe.muted = true;
+        probe.addEventListener('loadedmetadata', () => {
+          clipLen[n] = probe.duration;
+          paintSeq();
+        }, { once: true });
+        probe.src = v.src;
+      });
+
+      // The sequence clock runs for the WHOLE show — across cues, clips and slides alike — so
+      // it cannot ride the clip's own frame loop the way the burn-in does. It gets its own.
+      let seqStart = 0, seqRaf = 0;
+      function paintSeq() {
+        if (seqTrtEl) seqTrtEl.textContent = 'TRT ' + hms(seqTRT());
+        if (seqCodeEl && seqStart) {
+          seqCodeEl.textContent = code((performance.now() - seqStart) / 1000, 30000 / 1001);
+        }
+      }
+      const seqTick = () => { paintSeq(); seqRaf = requestAnimationFrame(seqTick); };
+      function startSeqClock() {
+        seqStart = performance.now();
+        if (seqEl) { seqEl.hidden = false; }
+        if (!seqRaf) seqRaf = requestAnimationFrame(seqTick);
+      }
+      function stopSeqClock() {
+        if (seqRaf) { cancelAnimationFrame(seqRaf); seqRaf = 0; }
+        if (seqEl) seqEl.hidden = true;      // the readout belongs to the sequence, not the wall
+      }
+      const draw = () => {
+        if (!tc || !cur || cur.kind !== 'video') return;
+        const fps = VIDEOS[cur.v].fps;
+        // COUNTS DOWN: time remaining in the clip, the way a playback system shows it, so the
+        // number on the wall is the one a caller is actually working to. The sequence clock
+        // above still counts up — that is elapsed show, which only runs forwards.
+        const d = vid.duration;
+        const left = isFinite(d) ? Math.max(0, d - (vid.currentTime || 0)) : 0;
+        tc.textContent = code(left, fps);
+        // the clip's own TRT, beside its countdown, the way the sequence carries its own above
+        if (tcTrt) tcTrt.textContent = 'TRT ' + hms(vid.duration);
+      };
+
+      let raf = 0, onScreen = true;
+      const tick = () => { draw(); watchClip(); endWatch(); raf = requestAnimationFrame(tick); };
+      const start = () => {
+        if (!raf && onScreen && cur && cur.kind === 'video' && !vid.paused) raf = requestAnimationFrame(tick);
+      };
+      const stop = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } };
+
+      // ── The right-hand call ──────────────────────────────────────────────────────────────
+      // A standby given while something else is still on the wall — over a running clip, or
+      // over a slide being read. It does not replace what is up; it sits beside it, which is
+      // the whole point of a standby.
+      let readyTimer = 0;
+      // Clear the slate a beat from now, cancelling any clear already pending. It uses the
+      // same handle callReady and clearReady use, so a new call landing inside the beat
+      // cancels this rather than wiping the new slate a moment after it arrives.
+      function clearReadySoon(ms) {
+        clearTimeout(readyTimer);
+        readyTimer = setTimeout(() => clearReady(true), ms);
+      }
+      // WHO SAYS WHAT. The show caller calls the CUES — every one of them, playback included.
+      // The playback operator calls the TIME, and nothing else: the count-out and only the
+      // count-out. Two jobs, one each, and they do not borrow each other's lines.
+      // A call is a plain string (the caller) or { line, who } if it ever needs to be someone
+      // else; the counts go through VO.op directly.
+      const lineOf = c => (c && c.line !== undefined) ? c.line : c;
+      const whoOf  = c => (c && c.who !== undefined) ? c.who : undefined;
+
+      function callReady(call, ms, onGo, holdAfterGo) {
+        const line = lineOf(call), who = whoOf(call);
+        if (!ready) { if (onGo) onGo(); return; }
+        clearTimeout(readyTimer);
+        // The slate and the sequence readout share the top row, and on a phone the panel is
+        // only ~267px wide — measured, the longest call needs 197px and the gap left beside
+        // the readout is 3px. So the readout yields while a call is up. They are both operator
+        // data and a cue call outranks a running clock; the clock is back two seconds later.
+        if (seqEl && !seqEl.hidden) seqEl.classList.add('is-yielded');
+        const goEl = writeCall(readyLine, line);
+        ready.hidden = false;
+        ready.classList.remove('is-in');
+        fadeIn(ready);
+        // onGo lands on the word "GO" — see VO.say. The call is on the wall from the start of
+        // the line; the GO at the end of it, and the content it calls, arrive on the word.
+        const hold = holdAfterGo || GO_READ;
+        const fire = (onGo || goEl) ? () => {
+          lightGo(goEl, hold);
+          // The slate holds a beat PAST the GO so the word can actually be read. Without
+          // this the GO was popping in on the same frame the slate was taken away — the
+          // picture's cut did it on a clip, and on a slide the dwell could expire on, or
+          // even just before, the very word it was waiting for. The picture is not delayed
+          // by any of this; only the finished call lingers, the way a caller's last word
+          // hangs for a moment on comms.
+          if (goEl) clearReadySoon(hold);
+          if (onGo) onGo();
+        } : null;
+        VO.say(line, null, fire, who);
+        // A call that ends in GO is taken off by its own GO, never by this dwell. A fixed
+        // dwell cannot know how long the line runs, and on the longest call it expired 0.1s
+        // BEFORE the word it was waiting for — clearing the slate just as the GO popped in.
+        // onGo is guaranteed to fire (on the word, on the end of the line, or on VO's own
+        // backstop), so the GO always clears it.
+        if (ms && !goEl) readyTimer = setTimeout(clearReady, ms);
+      }
+      function clearReady(force) {
+        if (!ready) return;
+        // A GO that has just popped in holds the slate for the rest of its beat. An ordinary
+        // clear landing inside that beat is pushed to the end of it rather than wiping the
+        // word on the frame it arrived — leaveClip() does exactly that on a slide cue, and
+        // the clip's own cut did it on a video cue. A forced clear still goes through, so
+        // starting a new step or stopping the show still takes the slate at once.
+        if (!force && goHold > performance.now()) {
+          clearReadySoon(goHold - performance.now());
+          return;
+        }
+        if (seqEl) seqEl.classList.remove('is-yielded');
+        clearTimeout(readyTimer);
+        // A CUT, not a fade. Taken off on this frame — no transition to wait out, and no
+        // timer that could hide it part way through one.
+        ready.classList.remove('is-in');
+        ready.hidden = true;
+      }
+
+      // Fires a clip's standby once it has N seconds left to run. Checked on the same frame
+      // loop that draws the timecode, so it cannot drift: duration is only known after the
+      // clip has loaded, which is why this is a watcher and not a timer set up front.
+      // ── THE PLAYBACK OPERATOR'S COUNT-OUT ────────────────────────────────────────────────
+      // Marks are seconds remaining in the clip. Spelled for a voice rather than written as
+      // digits — a speech engine reads "50 sec" unevenly and "Fifty seconds" cleanly.
+      const COUNT = [
+        [60, 'One minute remaining'],
+        // fifty is deliberately not called — removed at George's ask. op-50 is still cut,
+        // levelled and on disk, so putting the mark back here is all it takes.
+        [30, 'Thirty'],
+        [15, 'Fifteen seconds. Standby for count out.'],
+        [10, 'Ten'], [9, 'Nine'], [8, 'Eight'], [7, 'Seven'], [6, 'Six'],
+        [5, 'Five'], [4, 'Four'], [3, 'Three'], [2, 'Two'], [1, 'One']
+      ];
+      // How far ahead of each mark the operator starts saying it. Tuned so the word itself
+      // lands on the number rather than after it.
+      const COUNT_LEAD = 0.45;
+      let counted = new Set();
+
+      let readyFired = false, outFired = false;
+      function watchClip() {
+        if (!cur || cur.kind !== 'video') return;
+        const d = vid.duration;
+        if (!isFinite(d) || !d) return;
+        const left = d - vid.currentTime;
+
+        // Each mark fires once, and only if the clip is actually past it — seeking or a short
+        // clip must not dump the whole count at once.
+        if (cur.count) {
+          for (const [at, line] of COUNT) {
+            // LEAD the mark. Fired exactly on it, the word is still being got out while the
+            // second ticks over, so "Ten" is heard against a readout already showing 9 — the
+            // count reads a second late. Speech has an onset, so the call has to start before
+            // the number it is calling, the way a person draws breath first.
+            if (left <= at + COUNT_LEAD && !counted.has(at)) {
+              counted.add(at);
+              // only the mark we have just reached; anything further down is still to come
+              if (left > at - 1.2) VO.op(line);
+            }
+          }
+        }
+        if (!readyFired && cur.ready && left <= cur.ready.remaining) {
+          readyFired = true;
+          callReady(cur.ready, 0);          // the standby stays up
+        }
+        // The call out of the clip starts while the clip is still running, so the word GO
+        // lands as it ends rather than after it. This is the difference between calling a
+        // transition and announcing one that already happened.
+        if (!outFired && cur.out && left <= cur.out.remaining) {
+          outFired = true;
+          callReady(cur.out, 2600, clipGo);
+        }
+      }
+
+      // Build the dots. Real buttons, so they are keyboard-reachable and screen-readable; the
+      // wall itself is pointer-events:none, so the strip turns pointers back on for itself.
+      // They are built from LOOP, not SHOW: a dot is an invitation to come back to something,
+      // and nothing in a cue stack is come back to.
+      // A slate flagged `overlay` opens the 4K window here instead of navigating to it. The
+      // href stays real, so a middle-click or "open in new tab" still works.
+      if (card) {
+        card.addEventListener('click', e => {
+          if (swipedJustNow) { e.preventDefault(); return; }   // that was a swipe, not a press
+          if (!card.dataset.overlay) return;
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return;
+          e.preventDefault();
+          startShowOnWall();
+        });
+      }
+
+      // ── THE SHOW, CALLED FROM THE WALL ITSELF ───────────────────────────────────────────
+      // Pressing the show-call slate runs the cue stack ON the wall. It used to open the 4K
+      // window instead, which put the show somewhere the dim could not be seen: the whole
+      // point of CUE 1 is that the house goes down AROUND a wall that stays lit, and that
+      // only reads if the wall is still on the page.
+      // The press is also the gesture that makes audio legal, so the priming happens here,
+      // in the handler, while the gesture is still ours.
+      function startShowOnWall() {
+        if (showCalled) return;              // the show runs once
+        showCalled = true;
+
+        // one muted play() on the press — this is what lets the first clip come up WITH sound
+        try { vid.muted = true; const r = vid.play(); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+        VO.pick(VO.current() ? VO.current().name : 'male');
+        VO.pickOp('female');
+        VO.warm();                           // start pulling the 25 recordings down
+        // The clip under the slate is running for the unlock and must not be SEEN or HEARD
+        // through the fade: the wall is going to the grid, not to a clip.
+        if (screenEl) screenEl.classList.add('is-arming');
+
+        // the rotation is mid-slate: take its hold off the clock before it advances under us
+        cueTimers.forEach(clearTimeout); cueTimers = [];
+        clearTimeout(holdTimer); holdTimer = 0;
+
+        // FADE TO THE GRID, THEN CALL. 900ms of fade, then a breath on the bare grid, and
+        // CUE 1's own `lead` sits on top of that before its first line.
+        const FADE = 900, BREATH_TO_CUE = 400;
+        if (card) card.classList.add('is-out');
+        setTimeout(() => {
+          if (card) { card.hidden = true; card.classList.remove('is-out'); }
+          audioMode('on');                   // sound comes on WITH the show, not with the fade
+          startSeqClock();                   // the sequence clock runs from here
+          runShow(0);                        // the cue stack, from CUE 1
+        }, FADE + BREATH_TO_CUE);
+      }
+
+      // ── SWIPE, ON A TOUCH SCREEN ────────────────────────────────────────────────────────
+      // ── HOLDING THE WALL ──────────────────────────────────────────────────────────────
+      // A visitor who has stopped to read a slate should not have it taken off them. On a
+      // mouse, hovering the dot strip holds the wall. Under a finger there is no hover, so the
+      // equivalent is pressing and holding the wall itself — the same gesture people already
+      // use to stop a story on a phone. Either way the time remaining on the slide is kept, so
+      // letting go carries on from where it was instead of restarting the slide.
+      //
+      // A clip is held by pausing it: it carries its own clock, and its 'pause'/'play'
+      // listeners already stop and restart the timecode readout.
+      const holdWall = () => {
+        if (wallHeld || showAt >= 0) return;     // nothing to hold during the show's cue stack
+        wallHeld = true;
+        if (holdTimer) {
+          holdMs = Math.max(0, holdMs - (Date.now() - holdAt));
+          clearTimeout(holdTimer); holdTimer = 0;
+        }
+        if (cur && cur.kind === 'video' && !vid.paused) { heldClip = true; vid.pause(); }
+        if (dotsWrap) dotsWrap.classList.add('is-held');
+      };
+      const releaseWall = () => {
+        if (!wallHeld) return;
+        wallHeld = false;
+        if (dotsWrap) dotsWrap.classList.remove('is-held');
+        if (heldClip) { heldClip = false; vid.play().catch(() => {}); }
+        else if (holdDone) { holdAt = Date.now(); holdTimer = setTimeout(holdDone, holdMs); }
+      };
+      let heldClip = false;
+
+      // Restart whatever is on the wall on a full hold, used after a manual jump.
+      const bumpHold = () => {
+        if (wallHeld || showAt >= 0 || !holdDone) return;
+        holdMs = WALL_BEAT;
+        holdAt = Date.now();
+        clearTimeout(holdTimer);
+        holdTimer = setTimeout(holdDone, holdMs);
+      };
+
+      // Mouse only. A touch also fires pointerenter, and on a touchscreen that enter never gets
+      // a matching leave — the wall would stop dead on the first tap and never start again.
+      if (dotsWrap) {
+        dotsWrap.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') holdWall(); });
+        dotsWrap.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') releaseWall(); });
+      }
+
+      // The dots are how you move between items with a mouse; a thumb expects to swipe.
+      //
+      // POINTER events, not touch events. Touch events only ever fire on a phone or tablet,
+      // which left a touchscreen Mac or a touchscreen PC with no way to swipe the wall at all
+      // — the window is desktop-sized, so it got the desktop's mouse affordances and nothing
+      // else. Pointer events report what the input actually was, so the gesture follows the
+      // finger rather than the screen size. Mouse is filtered out on purpose: dragging a
+      // mouse across the wall should not move it, that is what the dots are for.
+      //
+      // Bound to .hero, NOT to the wall: .hero-screen is pointer-events:none so the wordmark
+      // painted over it stays clickable, which means the wall never receives the pointer. The
+      // start point is tested against the wall's own rect instead.
+      //
+      // Horizontal only. Anything steeper is the page being scrolled and is left alone, and
+      // the listeners are passive so a scroll is never held up waiting on this.
+      let swipedJustNow = false;
+      (function swipe() {
+        const heroEl = document.querySelector('.hero');   // own lookup: the hero const above
+        const stage  = document.querySelector('.hero-screen');  // lives in a different IIFE
+        if (!heroEl || !stage) return;
+        const MIN = 40;        // px of travel before it counts as a swipe at all
+        const SLOPE = 1.4;     // how much more horizontal than vertical it has to be
+        const HOLD_AFTER = 260; // ms a finger has to stay put before it counts as a hold
+        let x0 = 0, y0 = 0, live = false, held = false, holdT = 0, id = -1;
+
+        const finger = e => e.pointerType === 'touch' || e.pointerType === 'pen';
+
+        heroEl.addEventListener('pointerdown', e => {
+          if (!finger(e)) return;
+          const r = stage.getBoundingClientRect();
+          live = e.clientX >= r.left && e.clientX <= r.right &&
+                 e.clientY >= r.top  && e.clientY <= r.bottom;
+          if (!live) return;
+          id = e.pointerId; x0 = e.clientX; y0 = e.clientY; held = false;
+          // press and hold is the touchscreen's answer to hovering a dot
+          clearTimeout(holdT);
+          holdT = setTimeout(() => { held = true; holdWall(); }, HOLD_AFTER);
+        }, { passive: true });
+
+        // moving past the swipe threshold means this was never a hold
+        heroEl.addEventListener('pointermove', e => {
+          if (!live || e.pointerId !== id || held) return;
+          if (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10) clearTimeout(holdT);
+        }, { passive: true });
+
+        const end = e => {
+          if (!live || e.pointerId !== id) return;
+          live = false; clearTimeout(holdT);
+          if (held) { held = false; releaseWall(); return; }   // a hold is not a swipe
+          const dx = e.clientX - x0, dy = e.clientY - y0;
+          if (Math.abs(dx) < MIN || Math.abs(dx) < Math.abs(dy) * SLOPE) return;
+          // The show is a written cue stack: there is nothing to swipe between while it runs,
+          // which is the same reason the dots are hidden for its whole length. A swipe during
+          // the show does nothing rather than throwing the visitor out of it.
+          if (showAt >= 0) return;
+          // suppress the click the browser fires after the gesture, or a swipe that started on
+          // the show-call slate would also open the show
+          swipedJustNow = true;
+          setTimeout(() => { swipedJustNow = false; }, 400);
+          go(dx < 0 ? i + 1 : i - 1);          // swipe left for the next item, right for the last
+        };
+        heroEl.addEventListener('pointerup', end, { passive: true });
+        heroEl.addEventListener('pointercancel', e => {
+          if (!live || e.pointerId !== id) return;
+          live = false; clearTimeout(holdT);
+          if (held) { held = false; releaseWall(); }
+        }, { passive: true });
+      })();
+
+      const dots = LOOP.map((item, n) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'wall-dot';
+        b.setAttribute('aria-label', 'Show ' +
+          (item.kind === 'video' ? VIDEOS[item.v].name : SLIDES[item.c].label));
+        // Choosing a slide and then having it taken away two seconds later is the same
+        // complaint as the rotation moving while you read. A manual jump buys the slide a
+        // full beat of its own, whichever input made it.
+        b.addEventListener('click', () => { endShow(); go(n); bumpHold(); });
+        if (dotsWrap) dotsWrap.appendChild(b);
+        return b;
+      });
+      // The dots belong to the LOOP, not the show. They are an invitation to jump between
+      // items, and during a written cue stack there is nothing to jump to yet — so the strip
+      // is out of the way for the whole show, which also leaves the bottom-right corner free
+      // for the cue slate to sit hard right on the bottom edge.
+      const paintDots = () => {
+        if (dotsWrap) dotsWrap.hidden = showAt >= 0;
+        dots.forEach((d, n) => {
+          const on = showAt < 0 && n === i;
+          d.classList.toggle('is-on', on);
+          d.setAttribute('aria-current', on ? 'true' : 'false');
+        });
+      };
+
+      // ── Putting something on the wall ────────────────────────────────────────────────────
+      // One function for both lists, so a clip behaves identically whether the show is running
+      // it or the loop is. `done` is what to do when this step finishes.
+      // Take a running clip down gently. A clip that is cut away from mid-audio should fade,
+      // not stop dead on a frame — the only place a hard stop is right is when it has already
+      // played to its end, where there is nothing left to fade.
+      // THE CLIP CLOCK. Only one <video> can decode at a time, so a clip that is not on the
+      // wall is not really playing — but it should look as though it never stopped. Each clip
+      // records where it was and when it left; coming back, it is put where wall time says it
+      // would be by now. From the wall's side the two feeds run continuously and it cuts
+      // between them, which is what a playback rack actually does.
+      const clipAt = [];            // per clip: { t, since } — position, and when it left
+      // Which clip the element is carrying. NOT read off `cur`: show() sets cur = item on its
+      // first line and only calls leaveClip() further down, so by then cur is already the
+      // INCOMING item and the outgoing clip's position was being filed against the wrong one.
+      let onDeck = -1;
+      const markLeft = () => {
+        if (onDeck < 0 || !vid.duration) return;
+        clipAt[onDeck] = { t: vid.currentTime, since: performance.now() };
+        onDeck = -1;
+      };
+      const whereNow = (n, dur) => {
+        const m = clipAt[n];
+        if (!m || !dur) return 0;
+        return (m.t + (performance.now() - m.since) / 1000) % dur;
+      };
+
+      function leaveClip() { stop(); markLeft(); vid.pause(); }
+
+      function show(item, done) {
+        cur = item;
+        clearTimeout(holdTimer); holdTimer = 0;
+        cueTimers.forEach(clearTimeout); cueTimers = [];
+        readyFired = false;
+        outFired = false;
+        counted = new Set();
+        paintDots();
+
+        if (item.kind === 'invite') {
+          leaveClip();
+          if (card) card.hidden = true;
+          if (cue) cue.hidden = true;
+          if (tcWrap) tcWrap.hidden = true;
+          clearReady(true);
+          audioMode('off');
+          if (invite) { invite.hidden = false; fadeIn(invite); }
+          return;                       // no timer: the wall waits here for as long as it takes
+        }
+        // The control stays up over the rotating content; the press is what takes it down.
+        if (invite && showCalled) invite.hidden = true;
+
+        if (item.kind === 'cue') {
+          leaveClip();
+          // Get the clip this cue is calling ready NOW, while the card is up. A paused clip
+          // asked to play from a standing start has to seek and decode first, and that is the
+          // pause on GO. Priming it here — src set, seeked to 0, one frame decoded — leaves
+          // the GO with nothing to do but play().
+          primeNext();
+          if (card) card.hidden = true;
+          if (tcWrap) tcWrap.hidden = true;     // the burn-in names a clip, not a cue
+          clearReady(true);
+          if (cue) runCue(item, done);
+          else armHold(done, 1000);
+          return;
+        }
+        // NOTE: the cue card is NOT hidden here. Whatever is on the wall stays up until the
+        // content that replaces it actually arrives — on the word GO — or the wall goes black
+        // for the length of the call, which reads as a dropout rather than a standby being
+        // held. Each `put`/`roll` below clears it at the moment it puts something up.
+
+        // Content called by a GO does not appear until the word lands — `put` is what the
+        // call fires. Whatever was on the wall stays up until then, which is why an advance
+        // leaves the previous slide showing while "Advance GFX 1, SLIDE 2," is still being
+        // spoken, and only swaps on "GO".
+        if (item.kind === 'slide') {
+          const put = () => {
+            leaveClip();
+            const gen = cueGen;
+            // if a new cue card has gone up inside the beat, this deferred hide is stale
+            dropAfterGo(() => { if (cue && cueGen === gen) cue.hidden = true; });
+            const s = SLIDES[item.c];
+            if (card) {
+              card.href = s.href;
+              if (cardKind) cardKind.textContent = s.kind || 'CLASS';
+              // A slate that opens the 4K window stays in this tab and is handled by the
+              // click below; a class slate goes out to its academy in a new one.
+              if (s.overlay) { card.removeAttribute('target'); card.dataset.overlay = '1'; }
+              else { card.setAttribute('target', '_blank'); delete card.dataset.overlay; }
+              cardDates.textContent = s.dates;
+              cardTitle.textContent = s.title;
+              cardMeta.textContent = s.meta;
+              card.classList.remove('is-out');   // never inherit the press's fade
+              card.hidden = false;
+              fitCardTitle();                    // keep the column inside the panel's cut edges
+            }
+            if (tcWrap) tcWrap.hidden = true;   // the burn-in names a clip, not a slide
+            // the hold and the standby are both measured from when the slide is actually up,
+            // not from when the call for it began
+            if (item.ready) cueTimers.push(setTimeout(
+              () => callReady(item.ready, 0), item.ready.after));
+            armHold(done, item.hold);
+          };
+          if (item.call) {
+            callReady(item.call, 2600, put);       // content waits for the word GO
+          } else if (item.callOver) {
+            // Called OVER content that is already up. After a count-out the take happens on
+            // zero — the operator's count was the cue — so holding the slide back for the
+            // caller's GO would leave the wall empty through the whole line.
+            put();
+            callReady(item.callOver, 2600);
+          } else { clearReady(true); put(); }
+          return;
+        }
+
+        // video
+        const v = VIDEOS[item.v];
+        const roll = () => {
+          // Straight cut to picture: the slate and the slide are off on this frame. A clip
+          // starting is the hardest cut on the wall and nothing rides over the top of it —
+          // the GO pops in and goes with the same frame the picture arrives.
+          // The slate is not taken here any more: callReady cuts it when the caller stops
+          // speaking, a beat past the GO. Taken on this frame it was gone before the word
+          // it had just popped in could be read.
+          // The CARD is not part of that cut. It carries its own GO, it is not sitting over
+          // the picture, and it keeps the beat so the word can be read before it goes.
+          const gen = cueGen;
+          // if a new cue card has gone up inside the beat, this deferred hide is stale
+          dropAfterGo(() => { if (cue && cueGen === gen) cue.hidden = true; });
+          if (card) card.hidden = true;
+          if (screenEl) screenEl.classList.remove('is-arming');   // a clip is called: picture back
+          if (tcWrap) tcWrap.hidden = false;
+          if (nameEl) nameEl.textContent = v.name;
+          startClip();
+        };
+        if (item.call) { callReady(item.call, 2600, roll, GO_READ_CLIP); return; }
+        clearReady(true);
+        roll();
+        return;
+
+        function startClip() {
+        // Where this clip would be if it had never stopped. During the SHOW a clip is being
+        // called and has to start at its head; in the LOOP it picks up its own wall time.
+        const resume = showAt < 0 ? whereNow(item.v, v.dur || 0) : 0;
+        if (vid.getAttribute('src') !== v.src) {
+          vid.src = v.src;
+          const seek = () => { try { if (resume > 0.2) vid.currentTime = resume; } catch (e) {} };
+          if (vid.readyState >= 1) seek();
+          else vid.addEventListener('loadedmetadata', seek, { once: true });
+        } else if (resume > 0.2) {
+          try { vid.currentTime = resume; } catch (e) {}
+        } else if (vid.currentTime > 0.05) {
+          vid.currentTime = 0;        // already primed at 0: don't re-seek
+        }
+        onDeck = item.v;              // the element is carrying this clip now
+        primed = '';
+        // iPhones take a play() that follows a tap as a request to go fullscreen unless the
+        // element is explicitly inline, and setting src re-reads these, so they are re-asserted
+        // on every switch rather than trusted to survive from the markup. The property is set
+        // alongside the attributes because older iOS reads one and not the other.
+        vid.setAttribute('playsinline', '');
+        vid.setAttribute('webkit-playsinline', '');
+        vid.playsInline = true;
+        const r = vid.play();
+        if (r && r.catch) r.catch(() => {});
+        draw();
+        start();
+        // The clip is finished by whichever comes first: the word GO of its out-call, or its
+        // own last frame. Guarded, because both can happen within a frame of each other and
+        // the step must only hand on once.
+        let spent = false, goGiven = false;
+        // THE CLIP IS NEVER CUT. The out-call's GO does not end it — it only says the
+        // transition is standing by. Whatever happens first:
+        //   GO lands while the clip is still running  -> remember it, and go on the last frame
+        //   the clip reaches its last frame first     -> go now if the GO has been given
+        // Either way every frame of the clip plays, and the transition is ON the end rather
+        // than before it. Cutting on the GO took the last second or so off both clips.
+        const fire = () => {
+          if (spent) return;
+          spent = true;
+          done();
+        };
+        finishClip = () => {                // the clip reached its end
+          if (goGiven || !cur || !cur.out) {
+            // Counted out: the take is ON zero, with no post-roll — ten seconds of numbers is
+            // all the warning anyone needs. Called out of by a GO: also immediate. Otherwise
+            // TAIL gives the next cue a breath so it does not step on the last frame.
+            if (cur && (cur.out || cur.count)) fire();
+            else cueTimers.push(setTimeout(fire, TAIL));
+          } else {
+            goGiven = true;                 // GO is still coming; it will fire on arrival
+          }
+        };
+        clipGo = () => {                    // the out-call's GO landed
+          if (vid.ended || vid.currentTime >= (vid.duration || Infinity) - 0.05) fire();
+          else goGiven = true;              // hold: the 'ended' handler will take it
+        };
+        onClipEnd = finishClip;
+
+        // THE LOOP'S BEAT. A card holds for its `hold` and so does a clip now — the wall
+        // changes on the same beat whatever is on it. The clip is not cut short by this: it
+        // keeps its place in wall time and carries on from there when it comes round again.
+        // `fire` is the same guarded hand-on the clip's own end uses, so whichever comes
+        // first wins and the step only ever hands on once. The SHOW never does this — there
+        // a clip runs to its last frame and the cue stack governs.
+        if (showAt < 0 && item.hold) cueTimers.push(setTimeout(fire, item.hold));
+        }
+      }
+
+      // Look ahead for the next clip in the stack and decode its first frame.
+      let primed = '';
+      function primeNext() {
+        if (showAt < 0) return;
+        const nextVid = SHOW.slice(showAt + 1).find(s => s.kind === 'video');
+        if (!nextVid) return;
+        const src = VIDEOS[nextVid.v].src;
+        if (primed === src) return;
+        primed = src;
+        try {
+          if (vid.getAttribute('src') !== src) vid.src = src;
+          vid.currentTime = 0;
+          // play/pause is what actually forces a frame to be decoded; load() alone does not
+          const r = vid.play();
+          if (r && r.then) r.then(() => vid.pause()).catch(() => {});
+          else vid.pause();
+        } catch (e) {}
+      }
+
+      // what to run when the current clip finishes, and the guarded finisher behind it
+      let onClipEnd = null;
+      let finishClip = () => {};
+      let clipGo = () => {};
+
+      // ── The show ─────────────────────────────────────────────────────────────────────────
+      function runShow(n) {
+        if (n >= SHOW.length) { endShow(); go(0); return; }   // show over, wall carries on
+        showAt = n;
+        show(SHOW[n], () => runShow(n + 1));
+      }
+
+      // The show is over: the house comes back to 100% and the wall starts rotating. Also
+      // called if a visitor presses a dot part-way through, because at that point they have
+      // taken over and the rest of the stack is no longer theirs to sit through.
+      function endShow() {
+        if (showAt < 0) return;
+        showAt = -1;
+        if (screenEl) screenEl.classList.remove('is-arming');
+        cueTimers.forEach(clearTimeout); cueTimers = [];
+        clearReady(true);
+        stopSeqClock();
+        take();                         // house back to 100%
+        // The show is over and the sign-off has been said, so the sound goes off with it: the
+        // visitor unmuted for the show, not for a wall that keeps playing at them afterwards.
+        // The sound button is still there if they want it back.
+        audioMode('off');
+      }
+
+      // ── The loop ─────────────────────────────────────────────────────────────────────────
+      function go(n) {
+        i = ((n % LOOP.length) + LOOP.length) % LOOP.length;
+        show(LOOP[i], () => go(i + 1));
+      }
+
+
+      vid.addEventListener('play', start);
+      vid.addEventListener('pause', stop);
+      vid.addEventListener('seeked', draw);
+      // A clip is left to finish. TAIL is the breath after its last frame before the next cue
+      // is called — without it the call began in the same instant the clip ended and stepped
+      // on the end of its audio, which is what "cut off at the end of the video" was.
+      const TAIL = 700;
+      vid.addEventListener('ended', () => {
+        const go = onClipEnd;
+        onClipEnd = null;
+        // The slate is only cleared here if nothing called us out of the clip — an out-call's
+        // own GO handles its own slate, and clearing it here would cut the call short.
+        // `go` must still be set, too: endWatch hands on a frame or two BEFORE 'ended'
+        // arrives, and by the time it does the next step has its own call on the wall.
+        // Clearing then wiped a slate that was not ours — which is how the whole of
+        // "GFX 1, Slide 1, GO." came to be called with nothing on screen.
+        if (go && !outFired) clearReady();
+        if (go) go();
+      });
+      // A clip that stalls on its final frame without firing 'ended' would hold the stack, so
+      // the frame loop watches for the playhead reaching the end as well.
+      const endWatch = () => {
+        if (cur && cur.kind === 'video' && vid.duration &&
+            vid.currentTime >= vid.duration - 0.04 && onClipEnd) {
+          const go = onClipEnd; onClipEnd = null; go();
+        }
+      };
+
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(([e]) => {
+          onScreen = e.isIntersecting;
+          // off screen, a card's hold timer keeps running; only the rAF readout is parked
+          onScreen ? start() : stop();
+        }, { threshold: 0 }).observe(vid);
+      }
+
+      // The wall's controls, for the sound button below and for picking a VO voice while this
+      // is still a prototype. From the console:
+      //   proavCue.vo.list().map(v => v.name)   every voice this machine has
+      //   proavCue.vo.pick('male')              or 'female', or an exact voice name
+      //   proavCue.replay()                     put the levels back up and call CUE 1 again
+      window.proavCue = {
+        vo: VO,
+        take,
+        // back to the top: levels up, show unstarted, the wall holding its invitation
+        replay() { take(); showAt = 0; show({ kind: 'invite' }, () => {}); }
+      };
+
+      // Starting the show. This press is doing two jobs at once: it is the visitor asking for
+      // the show, and it is the user gesture that makes audio legal for the rest of the visit.
+      // Priming the video here — one muted play() while we still have the gesture — is what
+      // lets the first clip start with sound later without being refused.
+      if (invite) {
+        invite.addEventListener('click', () => {
+          showCalled = true;
+          invite.hidden = true;
+          try { vid.muted = true; const r = vid.play(); if (r && r.catch) r.catch(() => {}); } catch (e) {}
+          VO.pick(VO.current() ? VO.current().name : 'male');
+          VO.pickOp('female');   // by now the voice list has certainly loaded
+          VO.warm();            // start pulling the 25 recordings down on the same press
+          audioMode('on');      // sound is on from here: clips audible, voice ducking them
+          startSeqClock();      // the sequence clock runs from the press
+          runShow(0);           // the cue stack, from CUE 1
+        });
+      }
+
+      // Everything on the wall — the standby, the take, the dim it fires — waits for the site
+      // to finish loading, so the cue is called against a settled page rather than racing the
+      // fonts and the first clip. If load has already gone by, start now.
+      // The wall opens ON ITS CONTENT and cycles from the first frame. It used to open on the
+      // invitation and wait there for as long as it took, which meant the rotation — ten
+      // classes and two clips — was never seen unless a visitor pressed play and sat through
+      // the whole 4:31 cue stack first. The invitation is now a corner control over the top
+      // instead of a panel across the wall: the cycle runs behind it, muted, and the press is
+      // still what calls the show and makes sound legal.
+      const roll = () => go(0);
+      if (document.readyState === 'complete') roll();
+      else addEventListener('load', roll, { once: true });
+
+      // There is deliberately NO timer that takes the cue on its own. The take build is the
+      // only caller, so the levels cannot move before the wall has said they will.
+    })();
+</script>
 </body>
 </html>
