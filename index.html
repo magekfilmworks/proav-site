@@ -2024,7 +2024,17 @@
           dates: 'discord.gg',
           title: 'Join the ProAV POD Discord For Real-Time Conversations With Colleagues!',
           meta:  'The ProAV Podcast \u00b7 Discord',
-          href:  'https://discord.gg/7AN8bcbWtv' }
+          href:  'https://discord.gg/7AN8bcbWtv' },
+        // c: 12 — Office Hours Global. APPENDED, for the same reason the Discord invite was:
+        // the SHOW cue stack addresses slides by index (c: 0 and c: 1 are GFX 1 Slide 1 and
+        // Slide 2), so inserting ahead of them would silently re-point the show call's own
+        // graphics. Its place in the rotation is set in LOOP below, not here.
+        { label: 'Office Hours Global',
+          kind:  'COMMUNITY',
+          dates: 'officehours.global',
+          title: 'Visit Office Hours Global for daily Media Production and Technology streams',
+          meta:  'Office Hours Global \u00b7 Daily',
+          href:  'https://officehours.global/' }
       ];
 
       // THE CUE STACK.
@@ -2117,6 +2127,9 @@
       const LOOP = [
         { kind: 'slide', c: 10, hold: WALL_BEAT },  // the show call — the wall opens on it
         { kind: 'slide', c: 11, hold: WALL_BEAT },  // the Discord invite, second, straight after it
+        { kind: 'slide', c: 12, hold: WALL_BEAT },  // Office Hours Global, third — the two
+                                                    // community cards run together, before
+                                                    // the first clip breaks them up
         { kind: 'video', v: 0, hold: WALL_BEAT },
         { kind: 'slide', c: 0, hold: WALL_BEAT },   // 2026-12-07  Aquilon L3
         { kind: 'slide', c: 1, hold: WALL_BEAT },   // 2027-01-13  Millumin
