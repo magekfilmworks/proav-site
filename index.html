@@ -117,6 +117,44 @@
     text-transform: uppercase;
     color: var(--graphite-light);
   }
+  /* THE DISCORD CALL. Amber and condensed, so it reads as the one thing to DO on a page
+     whose other job is to wait. Sized under .splash-coming on purpose — the launch date is
+     the headline, this is the action beneath it.
+     The arrow is its own span so it can hold still while the text underlines on hover, and
+     it steps right on hover rather than the whole line moving. */
+  .splash-discord {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.42em;
+    margin-top: 26px;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(21px, 3.3vw, 44px);
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--tungsten-amber);
+    text-decoration: none;
+    /* A real touch target at every size without pushing the layout around. At 6px the line
+       came out 41px tall around 820 — under the 44px minimum — because the clamp is at its
+       middle there and the type is smallest relative to the padding. 8px clears it. */
+    padding: 8px 0;
+  }
+  .splash-discord-arrow {
+    transition: transform 220ms cubic-bezier(.2,.7,.2,1);
+  }
+  .splash-discord-text {
+    border-bottom: 2px solid transparent;
+    transition: border-color 220ms ease;
+  }
+  .splash-discord:hover .splash-discord-arrow,
+  .splash-discord:focus-visible .splash-discord-arrow { transform: translateX(0.18em); }
+  .splash-discord:hover .splash-discord-text,
+  .splash-discord:focus-visible .splash-discord-text { border-bottom-color: var(--tungsten-amber); }
+  @media (prefers-reduced-motion: reduce) {
+    .splash-discord-arrow { transition: none; }
+  }
+
   .splash-contact {
     margin-top: 18px;
     font-family: var(--font-body);
@@ -141,6 +179,7 @@
     .cd-num { font-size: clamp(30px, 11.4vw, 54px); }
     .cd-label { letter-spacing: 0.08em; font-size: 10px; margin-top: 10px; }
     .cd-until { font-size: 11px; letter-spacing: 0.2em; }
+    .splash-discord { margin-top: 20px; }
   }
 
   /* The .wall-card-title override that used to sit here is GONE. It killed the underline
@@ -266,6 +305,14 @@
     </div>
     <div class="cd-until" id="cd-until">Until December 31</div>
     <p class="sr-only" id="cd-sr"></p>
+
+    <!-- THE DISCORD CALL. The community opens before the show does, so this sits with the
+         countdown rather than down with the contact line: the clock says when, this says
+         what to do in the meantime. George's wording, unedited. -->
+    <a class="splash-discord" href="https://discord.gg/7AN8bcbWtv" target="_blank" rel="noopener">
+      <span class="splash-discord-arrow" aria-hidden="true">&rarr;</span>
+      <span class="splash-discord-text">Join the Discord community now</span>
+    </a>
 
     <!-- The address SHOWN is .fm, the address MAILED is .com — the mailbox lives on
          proavpodcast.com and .fm does not carry mail. contact.html does the same thing, and
@@ -555,7 +602,17 @@
           dates: 'discord.gg',
           title: 'Join the ProAV POD Discord For Real-Time Conversations With Colleagues!',
           meta:  'The ProAV Podcast \u00b7 Discord',
-          href:  'https://discord.gg/7AN8bcbWtv' }
+          href:  'https://discord.gg/7AN8bcbWtv' },
+        // c: 12 — Office Hours Global. APPENDED, for the same reason the Discord invite was:
+        // the SHOW cue stack addresses slides by index (c: 0 and c: 1 are GFX 1 Slide 1 and
+        // Slide 2), so inserting ahead of them would silently re-point the show call's own
+        // graphics. Its place in the rotation is set in LOOP below, not here.
+        { label: 'Office Hours Global',
+          kind:  'COMMUNITY',
+          dates: 'officehours.global',
+          title: 'Visit Office Hours Global for daily Media Production and Technology streams',
+          meta:  'Office Hours Global \u00b7 Daily',
+          href:  'https://officehours.global/' }
       ];
 
       // THE CUE STACK.
@@ -648,6 +705,9 @@
       const LOOP = [
         { kind: 'slide', c: 10, hold: WALL_BEAT },  // the show call — the wall opens on it
         { kind: 'slide', c: 11, hold: WALL_BEAT },  // the Discord invite, second, straight after it
+        { kind: 'slide', c: 12, hold: WALL_BEAT },  // Office Hours Global, third — the two
+                                                    // community cards run together, before
+                                                    // the first clip breaks them up
         { kind: 'video', v: 0, hold: WALL_BEAT },
         { kind: 'slide', c: 0, hold: WALL_BEAT },   // 2026-12-07  Aquilon L3
         { kind: 'slide', c: 1, hold: WALL_BEAT },   // 2027-01-13  Millumin
