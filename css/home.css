@@ -1571,3 +1571,97 @@ iframe { background: #000; }
   .showcall-link { padding: 18px 0 20px; gap: 8px; }
   .showcall-link-meta { font-size: 11px; letter-spacing: 0.06em; }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LISTEN BAND — TWO COLUMNS. Added 21 Dec 2026.
+
+   The band was one full-width stack. .platform-btn is width:100%, so the click
+   zone on every row ran the whole page width, and four of the six rows were
+   social accounts already present in the nav icon bar.
+
+   Platforms left, social right. Each click zone now stops at its column edge,
+   because the button fills its grid cell instead of the page.
+
+   .listen-grid above is left as it was and is no longer used by index.html.
+   Nothing else in this file is touched.
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.listen-split{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 clamp(32px, 5vw, 96px);
+  align-items: start;
+}
+
+.listen-col-label{
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--graphite);
+  padding: 0 4px 10px;
+  border-bottom: 1px solid var(--border-quiet);
+  margin-bottom: 6px;
+}
+
+/* See all is mobile furniture. Above 720 both columns fit, so it is not drawn
+   and .listen-follow is simply visible. */
+.listen-seeall{ display: none; }
+
+@media (max-width: 720px){
+  .listen-split{ grid-template-columns: 1fr; }
+  .listen-col--follow{ margin-top: 18px; }
+
+  .listen-seeall{
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin: 4px 4px 0;
+    padding: 14px 22px;
+    border: 1px solid var(--border-strong);
+    border-radius: 2px;
+    background: transparent;
+    cursor: pointer;
+    color: var(--signal-white);
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+  .listen-seeall:hover{ color: var(--tungsten-amber); border-color: rgba(255,156,61,0.5); }
+  .listen-seeall .chev{ transition: transform 0.2s ease; }
+  .listen-seeall[aria-expanded="true"] .chev{ transform: rotate(90deg); }
+
+  /* Folded by default on a phone; the label folds with the rows so it never
+     sits above nothing. */
+  .listen-col--follow .listen-follow{ display: none; }
+  .listen-col--follow.is-open .listen-follow{ display: block; }
+}
+
+/* DISCORD BREATHES. In and out, 5s — about 12 a minute, a resting rate. It is
+   white: the swell and the dimming carry it, not colour. transform only, with
+   the origin on the left, so the rows below never move. */
+.listen-discord-label{
+  display: inline-block;
+  transform-origin: left center;
+  animation: listenBreath 5s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+@keyframes listenBreath{
+  0%, 100% { transform: scale(1);     opacity: 0.72; }
+  42%      { transform: scale(1.075); opacity: 1;    }
+  56%      { transform: scale(1.075); opacity: 1;    }
+}
+
+/* A running animation outranks a normal declaration, so without this the breath
+   holds the word and :hover never turns it amber like every other row. */
+.listen-discord:hover .listen-discord-label{
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce){
+  .listen-discord-label{ animation: none; opacity: 1; }
+}
