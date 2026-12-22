@@ -504,14 +504,7 @@
     </div>
 
     <div class="listen-col listen-col--follow" id="listenFollowCol">
-      <!-- MOBILE ONLY. Below 720px the columns stack and the band runs well past one
-           screen, so the social rows fold behind this. It is display:none above 720,
-           where both columns fit side by side and everything is already visible. -->
-      <button type="button" class="listen-seeall" id="listenSeeAll" aria-expanded="false" aria-controls="listenFollow">
-        <span class="listen-seeall-label">See all</span><span class="chev" aria-hidden="true">&rarr;</span>
-      </button>
-
-      <div class="listen-follow" id="listenFollow">
+            <div class="listen-follow" id="listenFollow">
         <div class="listen-col-label">Follow</div>
         <a href="https://www.linkedin.com/company/theproavpodcast/" class="platform-btn" target="_blank" rel="noopener"><span>LinkedIn</span><span class="arrow">&rarr;</span></a>
         <a href="https://www.instagram.com/theproavpodcast/" class="platform-btn" target="_blank" rel="noopener"><span>Instagram</span><span class="arrow">&rarr;</span></a>
@@ -527,24 +520,6 @@
 
   </div>
 </section>
-
-<script>
-  // See all — mobile only. The button is display:none above 720px, so this listener
-  // does nothing there. Class on the column, not the rows, so the "Follow" label
-  // folds away with them instead of labelling an empty space.
-  (function () {
-    var b = document.getElementById('listenSeeAll'),
-        c = document.getElementById('listenFollowCol'),
-        l = b && b.querySelector('.listen-seeall-label');
-    if (!b || !c) return;
-    b.addEventListener('click', function () {
-      var open = c.classList.toggle('is-open');
-      b.setAttribute('aria-expanded', String(open));
-      if (l) l.textContent = open ? 'Show less' : 'See all';
-    });
-  })();
-</script>
-
 <section id="watch" class="band-plain">  <div class="section-eyebrow reveal">EPISODES</div>
   <h2 class="section-title display reveal">ProAV Talk: Conversations, The People, The Gear, Demos</h2>
   <p class="watch-note reveal">1-hour conversations with ProAV professionals, demos with hardware and software manufacturers.</p>
