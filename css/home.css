@@ -1604,39 +1604,11 @@ iframe { background: #000; }
   margin-bottom: 6px;
 }
 
-/* See all is mobile furniture. Above 720 both columns fit, so it is not drawn
-   and .listen-follow is simply visible. */
-.listen-seeall{ display: none; }
 
 @media (max-width: 720px){
   .listen-split{ grid-template-columns: 1fr; }
   .listen-col--follow{ margin-top: 18px; }
 
-  .listen-seeall{
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    margin: 4px 4px 0;
-    padding: 14px 22px;
-    border: 1px solid var(--border-strong);
-    border-radius: 2px;
-    background: transparent;
-    cursor: pointer;
-    color: var(--signal-white);
-    font-family: var(--font-body);
-    font-weight: 600;
-    font-size: 15px;
-    letter-spacing: 0.04em;
-    transition: border-color 0.2s ease, color 0.2s ease;
-  }
-  .listen-seeall:hover{ color: var(--tungsten-amber); border-color: rgba(255,156,61,0.5); }
-  .listen-seeall .chev{ transition: transform 0.2s ease; }
-  .listen-seeall[aria-expanded="true"] .chev{ transform: rotate(90deg); }
-
-  /* Folded by default on a phone; the label folds with the rows so it never
-     sits above nothing. */
-  .listen-col--follow .listen-follow{ display: none; }
-  .listen-col--follow.is-open .listen-follow{ display: block; }
 }
 
 /* DISCORD BREATHES. In and out, 5s — about 12 a minute, a resting rate. It is
