@@ -1665,3 +1665,34 @@ iframe { background: #000; }
 @media (prefers-reduced-motion: reduce){
   .listen-discord-label{ animation: none; opacity: 1; }
 }
+
+/* PLACEHOLDER ROWS. Spotify, Amazon Music, iHeartRadio and Deezer are not
+   connected in Riverside yet, so they have no URL. They are <span>, not <a>:
+   nothing to click, nothing to 404. Swap the span for an anchor with the real
+   href as each one goes live and drop the Soon tag. */
+.listen-soon{
+  color: var(--graphite);
+  cursor: default;
+}
+.listen-soon .arrow{ color: var(--graphite); }
+
+/* .platform-btn:hover turns the row amber and nudges it right. These are not
+   links, so neither should happen. 4px is .platform-btn's own padding-left. */
+.listen-soon:hover{
+  color: var(--graphite);
+  padding-left: 4px;
+}
+.listen-soon:hover .arrow{ color: var(--graphite); }
+
+.listen-soon-tag{
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--graphite);
+  border: 1px solid var(--border-quiet);
+  border-radius: 2px;
+  padding: 2px 7px;
+  align-self: center;
+  white-space: nowrap;
+}
