@@ -2079,7 +2079,18 @@
           dates: 'aveducate.com',
           title: 'Training for Techs at Every Level',
           meta:  'AV Educate',
-          href:  'https://www.aveducate.com/' }
+          href:  'https://www.aveducate.com/' },
+
+        // c: 14 — the borrowed line, as a slate. APPENDED like the three before it, for the
+        // same reason: the SHOW cue stack addresses slides by index (c: 0 and c: 1 are GFX 1
+        // Slide 1 and Slide 2), so inserting ahead of them would silently re-point the show
+        // call's own graphics. Its place in the rotation — THIRD — is set in LOOP below.
+        // NO href. It is the only card on the wall that is not a destination.
+        { label: 'Stay ready',
+          kind:  'QUOTE',
+          dates: 'Will Smith',
+          title: '"If you stay ready, you don\'t have to get ready"',
+          meta:  'The ProAV Podcast' }
       ];
 
       // THE CUE STACK.
@@ -2172,8 +2183,9 @@
       const LOOP = [
         { kind: 'slide', c: 10, hold: WALL_BEAT },  // the show call — the wall opens on it
         { kind: 'slide', c: 11, hold: WALL_BEAT },  // the Discord invite, second, straight after it
-        { kind: 'slide', c: 12, hold: WALL_BEAT },  // Office Hours Global, third
-        { kind: 'slide', c: 13, hold: WALL_BEAT },  // AV Educate, fourth — the three partner
+        { kind: 'slide', c: 14, hold: WALL_BEAT },  // the borrowed line, third — George, 23 Dec
+        { kind: 'slide', c: 12, hold: WALL_BEAT },  // Office Hours Global, fourth
+        { kind: 'slide', c: 13, hold: WALL_BEAT },  // AV Educate, fifth — the partner
                                                     // cards run together, and the first clip
                                                     // breaks them up after this one
         { kind: 'video', v: 0, hold: WALL_BEAT },
@@ -3329,7 +3341,10 @@
             dropAfterGo(() => { if (cue && cueGen === gen) cue.hidden = true; });
             const s = SLIDES[item.c];
             if (card) {
-              card.href = s.href;
+              // A card with no href is not a destination — the quote slate is the only one.
+              // Removing the attribute beats setting it empty, which would reload the page on
+              // a press, and leaves an <a> that is simply not a link.
+              if (s.href) card.href = s.href; else card.removeAttribute('href');
               if (cardKind) cardKind.textContent = s.kind || 'CLASS';
               // A slate that opens the 4K window stays in this tab and is handled by the
               // click below; a class slate goes out to its academy in a new one.

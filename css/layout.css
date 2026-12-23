@@ -349,7 +349,23 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  /* NOT justify-content: center. The nav is position:fixed at z-index 50 and this menu is 49,
+     so the nav paints OVER the top of it. Centring across the full viewport pushed the first
+     item — the Search button — under the nav as soon as usable height dropped below ~820px,
+     which is every iPhone with Safari's address bar showing. Measured 23 Dec at 390 wide:
+     844px tall -> button top 85px (clear); 800 -> 63; 750 -> 38; 700 -> 13; 664 -> -5, and
+     the social row ran off the bottom as well. overflow was `visible`, so neither end could
+     be scrolled to. flex-start plus auto margins on the end children centres the block when
+     it fits and collapses to the padding when it does not, and the top stays reachable. */
+  justify-content: flex-start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  --menu-top: 85px;            /* the 69px nav, plus 16px so the first item is not tight to it */
+  padding:
+    calc(var(--menu-top) + env(safe-area-inset-top, 0px))
+    20px
+    calc(28px + env(safe-area-inset-bottom, 0px));
   gap: 32px;
   opacity: 0;
   visibility: hidden;
@@ -362,6 +378,10 @@
   visibility: visible;
   transform: translateY(0);
 }
+
+/* The centring, done with auto margins so it yields to the scroll instead of fighting it. */
+.mobile-menu > :first-child { margin-top: auto; }
+.mobile-menu > :last-child  { margin-bottom: auto; }
 
 /* hamburger */
 .hamburger {
