@@ -1611,12 +1611,16 @@ iframe { background: #000; }
   align-items: start;
 }
 
+/* 23 Dec: both column labels were set in --graphite (#4A4A52) at 12px, which on #0B0B0D is
+   barely above the background — George could not read them. --graphite-light (#8a8a92) is the
+   token the rest of the site uses for secondary labels, and 13px holds the tracking without
+   the label starting to compete with the rows under it. */
 .listen-col-label{
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 13px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--graphite);
+  color: var(--graphite-light);
   padding: 0 4px 10px;
   border-bottom: 1px solid var(--border-quiet);
   margin-bottom: 6px;
