@@ -787,6 +787,23 @@
   font-size: 15px;
   white-space: nowrap;
 }
+
+/* THE BORROWED LINE above the block. Quieter than .show-creator-quote by colour, not by size:
+   --text-soft against his signal-white is what says which one is the show's own. The rule is
+   the signal gradient, cut to 44px so it reads as a mark rather than a divider. */
+.epi-rule {
+  width: 44px;
+  height: 2px;
+  background: var(--signal-gradient);
+  margin: 0 0 14px;
+}
+.creator-epigraph {
+  margin: 0 0 22px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--text-soft);
+}
+.creator-epigraph .show-creator-attrib { font-size: 14px; }
 @media (max-width: 720px) {
   .show-creator { margin-top: 32px; padding-top: 22px; }
   .show-creator-line { font-size: 16px; }
