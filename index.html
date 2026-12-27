@@ -1138,7 +1138,17 @@
   var SHOWCALL_RUN = 297.725;          // seconds, the clean head included
   var SHOWCALL_LEAD = 4.0;         // seconds of empty wall before the show starts
   var SHOWCALL_CUES = [
-    { t: 13.167, cue: 'cue1' },
+    // 13.167 was five seconds late and landed the dim on "Standby for Mitti Playback-Video 1"
+    // instead of on the GO. George, 27 Dec: "it should dim on GO." Measured off this file:
+    // the cue line ends at 7.60s, silence to 8.10, "GO" prints at 8.10 and is spoken 8.15-8.45.
+    // timeupdate only fires about 4x a second, so the trigger lands inside the 250ms after
+    // this number -- 8.10 puts the dim starting as the word is said.
+    // THE REST OF THIS TABLE IS STALE AGAINST THE SHIPPING FILE and was not touched: the run
+    // is 289.367s, not SHOWCALL_RUN's 297.725, the head is about 2s, not SHOWCALL_LEAD's 4.0,
+    // and the 292.904 release is past the end so it never fires. None of that is load-bearing
+    // -- nothing reads RUN or LEAD, and the 'ended' listener below releases the dim. Re-render
+    // and the whole table is rewritten, which is the real fix.
+    { t: 8.10, cue: 'cue1' },
     { t: 292.904, cue: null }
   ];
 
@@ -1264,7 +1274,8 @@
   function scWireVideo(v) {
     if (scWired) return;
     scWired = true;
-    // timeupdate is about four times a second, which is nothing against a 3.2s crossfade.
+    // timeupdate is about four times a second: 250ms of slop against --cue-fade, which is
+    // 1.0s since v360 (it was 3.2s when this was written).
     v.addEventListener('timeupdate', function () { scApplyCue(v.currentTime); });
     v.addEventListener('seeked',     function () { scApplyCue(v.currentTime); });
     v.addEventListener('play',       function () { scApplyCue(v.currentTime); });
