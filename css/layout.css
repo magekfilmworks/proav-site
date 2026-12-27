@@ -539,6 +539,14 @@ footer {
   }
 }
 
+/* iPad and other touch slates between 1025 and 1400 get the hamburger too: the
+   desktop nav's search box is unreachable there. Touch only -- a 1280px laptop
+   keeps the full nav. George, 24 Dec. */
+@media (max-width: 1400px) {
+  html.is-touch .nav-right { display: none; }
+  html.is-touch .hamburger { display: flex; }
+}
+
 @media (max-width: 720px) {
   /* nav */
   .nav {
