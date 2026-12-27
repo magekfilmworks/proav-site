@@ -1660,10 +1660,11 @@ iframe { background: #000; }
   .listen-discord-label{ animation: none; opacity: 1; }
 }
 
-/* PLACEHOLDER ROWS. Spotify, Amazon Music, iHeartRadio and Deezer are not
-   connected in Riverside yet, so they have no URL. They are <span>, not <a>:
-   nothing to click, nothing to 404. Swap the span for an anchor with the real
-   href as each one goes live and drop the Soon tag. */
+/* PLACEHOLDER ROWS. For a platform that is not connected in Riverside yet and so
+   has no URL: a <span>, not an <a> -- nothing to click, nothing to 404. Swap the
+   span for an anchor with the real href as each one goes live and drop the Soon
+   tag. No row uses this today (iHeartRadio, the last one, was commented out of
+   index.html on 27 Dec); kept because the next platform will need it. */
 .listen-soon{
   color: var(--graphite);
   cursor: default;
