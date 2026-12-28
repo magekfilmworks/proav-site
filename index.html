@@ -71,7 +71,7 @@
      moving it just above the world clock still left it at 928. Above the countdown is the
      only position that clears the fold everywhere. */
   .splash-coming  { order: 2; }
-  .splash-discord { order: 3; align-self: flex-start; }
+  .splash-discord { order: 1; align-self: flex-start; }
   .countdown      { order: 4; }
   .cd-until       { order: 5; }
   .wclock         { order: 6; }
@@ -191,7 +191,7 @@
     display: inline-flex;
     align-items: baseline;
     gap: 0.42em;
-    margin-top: 26px;
+    margin-top: 0;
     font-family: var(--font-display);
     font-weight: 800;
     font-size: clamp(21px, 3.3vw, 44px);
@@ -200,6 +200,9 @@
     text-transform: uppercase;
     color: var(--tungsten-amber);
     text-decoration: none;
+    /* Leads the clock block at every width (order: 1 above), so the gap sits beneath it
+       rather than above — .splash-clock's own margin-top already holds it off the hook. */
+    margin-bottom: 18px;
     /* A real touch target at every size without pushing the layout around. At 6px the line
        came out 41px tall around 820 — under the 44px minimum — because the clamp is at its
        middle there and the type is smallest relative to the padding. 8px clears it. */
@@ -250,7 +253,7 @@
     .wc-city, .wc-at { font-size: 9px; letter-spacing: 0.1em; }
     /* On a phone the call leads, above the date — it is the only thing to DO on the page
        and a phone fold is shallow. */
-    .splash-discord { order: 1; margin-top: 0; margin-bottom: 16px; }
+    .splash-discord { margin-bottom: 14px; }
   }
 
   /* The .wall-card-title override that used to sit here is GONE. It killed the underline
