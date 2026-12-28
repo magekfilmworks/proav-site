@@ -58,7 +58,25 @@
     /* No 860px cap. The hook wears one because a long paragraph needs a measure; COMING is a
        headline at 104px and the cap broke it onto three lines at 1440. */
     margin: 44px 0 0 var(--col-left);
+    /* Flex column purely so the Discord call can sit in a different place on a phone than
+       on a laptop (see the order values below). align-items is left at stretch on purpose:
+       .countdown must keep filling the row or its flex:1 1 0 cells collapse on a phone. */
+    display: flex;
+    flex-direction: column;
   }
+
+  /* READING ORDER. Laptop: the date is the headline, the Discord call is the action directly
+     under it, THEN the clock. Measured 28 Dec: with the call last it sat at 963 on a 900-tall
+     MacBook Air and 908 on a 1280x800 — below the fold on every laptop size tested, and
+     moving it just above the world clock still left it at 928. Above the countdown is the
+     only position that clears the fold everywhere. */
+  .splash-coming  { order: 2; }
+  .splash-discord { order: 3; align-self: flex-start; }
+  .countdown      { order: 4; }
+  .cd-until       { order: 5; }
+  .wclock         { order: 6; }
+  #cd-sr          { order: 7; }
+  .splash-contact { order: 8; }
 
   /* THE CLOCK IS THE PAGE. Everything above it is the site's header, which the site already
      sizes; this block is the only thing here that is not on the site, so it is the only thing
@@ -230,7 +248,9 @@
               padding-top: 14px; gap: 14px 8px; }
     .wc-now { font-size: 14px; }
     .wc-city, .wc-at { font-size: 9px; letter-spacing: 0.1em; }
-    .splash-discord { margin-top: 20px; }
+    /* On a phone the call leads, above the date — it is the only thing to DO on the page
+       and a phone fold is shallow. */
+    .splash-discord { order: 1; margin-top: 0; margin-bottom: 16px; }
   }
 
   /* The .wall-card-title override that used to sit here is GONE. It killed the underline
