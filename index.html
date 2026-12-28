@@ -117,6 +117,53 @@
     text-transform: uppercase;
     color: var(--graphite-light);
   }
+
+  /* WORLD CLOCK. Sits under the countdown on one hairline rule — no boxes. Each city shows
+     its live local time to the minute, and under it the instant ProAV goes live in that city.
+     Times come from Intl.DateTimeFormat with an IANA zone, so DST is the browser's problem,
+     not ours. Washington is the launch zone and carries the amber. */
+  .wclock {
+    margin-top: 26px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border-quiet);
+    width: min(760px, 100%);
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 16px 10px;
+  }
+  .wc-city {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--graphite-light);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .wc-now {
+    display: block;
+    margin-top: 7px;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    color: var(--signal-white);
+  }
+  .wc-at {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.08em;
+    color: var(--graphite-light);
+    opacity: 0.75;
+    white-space: nowrap;
+  }
+  .wc-home .wc-city, .wc-home .wc-at { color: var(--tungsten-amber); opacity: 1; }
   /* THE DISCORD CALL. Amber and condensed, so it reads as the one thing to DO on a page
      whose other job is to wait. Sized under .splash-coming on purpose — the launch date is
      the headline, this is the action beneath it.
@@ -179,6 +226,10 @@
     .cd-num { font-size: clamp(30px, 11.4vw, 54px); }
     .cd-label { letter-spacing: 0.08em; font-size: 10px; margin-top: 10px; }
     .cd-until { font-size: 11px; letter-spacing: 0.2em; }
+    .wclock { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 22px;
+              padding-top: 14px; gap: 14px 8px; }
+    .wc-now { font-size: 14px; }
+    .wc-city, .wc-at { font-size: 9px; letter-spacing: 0.1em; }
     .splash-discord { margin-top: 20px; }
   }
 
@@ -303,7 +354,8 @@
       <div class="cd-cell"><span class="cd-num" id="cd-m" aria-hidden="true">--</span><span class="cd-label">Min</span></div>
       <div class="cd-cell live"><span class="cd-num" id="cd-s" aria-hidden="true">--</span><span class="cd-label">Sec</span></div>
     </div>
-    <div class="cd-until" id="cd-until">Until December 31</div>
+    <div class="cd-until" id="cd-until">Until December 31 &middot; 11:45 PM ET</div>
+    <div class="wclock" id="wclock" aria-label="When ProAV goes live around the world"></div>
     <p class="sr-only" id="cd-sr"></p>
 
     <!-- THE DISCORD CALL. The community opens before the show does, so this sits with the
@@ -447,9 +499,9 @@
 /* ── THE CLOCK ─────────────────────────────────────────────────────────────────────────── */
 (function () {
   // The moment being counted to, as one fixed instant rather than a local date, so everyone sees
-  // the same number wherever they are. -04:00 is Atlantic time on that date. This line is the
+  // the same number wherever they are. -05:00 is Eastern Standard on that date. This line is the
   // only thing to change to move the launch.
-  var TARGET = new Date('2026-12-31T00:00:00-04:00');
+  var TARGET = new Date('2026-12-31T23:45:00-05:00');
 
   var d = document.getElementById('cd-d'), h = document.getElementById('cd-h'),
       m = document.getElementById('cd-m'), s = document.getElementById('cd-s'),
@@ -487,6 +539,59 @@
 
   tick();
   timer = setInterval(tick, 1000);
+})();
+
+/* ---- WORLD CLOCK ------------------------------------------------------------------
+   Live local time per city, plus the launch instant converted into that city's zone.
+   Intl does the DST arithmetic. A zone the engine does not know is skipped rather than
+   printed wrong, and the whole block is a no-op if Intl is missing. */
+(function () {
+  var root = document.getElementById('wclock');
+  if (!root || typeof Intl === 'undefined' || !Intl.DateTimeFormat) return;
+
+  var LAUNCH = new Date('2026-12-31T23:45:00-05:00');   // same instant as TARGET above
+  var ZONES = [
+    ['Washington',  'America/New_York',    true],
+    ['Los Angeles', 'America/Los_Angeles', false],
+    ['London',      'Europe/London',       false],
+    ['Dubai',       'Asia/Dubai',          false],
+    ['Tokyo',       'Asia/Tokyo',          false],
+    ['Sydney',      'Australia/Sydney',    false]
+  ];
+
+  var cells = [];
+  ZONES.forEach(function (z) {
+    var clock, day;
+    try {
+      clock = new Intl.DateTimeFormat('en-GB', { timeZone: z[1], hour: '2-digit',
+                                                 minute: '2-digit', hourCycle: 'h23' });
+      day   = new Intl.DateTimeFormat('en-GB', { timeZone: z[1], weekday: 'short' });
+    } catch (e) { return; }
+
+    var wrap = document.createElement('div');
+    wrap.className = z[2] ? 'wc wc-home' : 'wc';
+
+    var city = document.createElement('span');
+    city.className = 'wc-city'; city.textContent = z[0];
+
+    var now = document.createElement('span');
+    now.className = 'wc-now'; now.textContent = '--:--';
+
+    var at = document.createElement('span');
+    at.className = 'wc-at';
+    at.textContent = 'LIVE ' + clock.format(LAUNCH) + ' ' + day.format(LAUNCH).toUpperCase();
+
+    wrap.appendChild(city); wrap.appendChild(now); wrap.appendChild(at);
+    root.appendChild(wrap);
+    cells.push({ fmt: clock, el: now });
+  });
+
+  function tickWorld() {
+    var n = new Date();
+    for (var i = 0; i < cells.length; i++) cells[i].el.textContent = cells[i].fmt.format(n);
+  }
+  tickWorld();
+  setInterval(tickWorld, 1000);
 })();
 </script>
 
