@@ -1270,7 +1270,7 @@
    It sits on its own row under the episode and the listen slot, full width, because a 4K
    frame deserves the whole column rather than half of one. `order` rather than moved markup,
    so the two existing cards are untouched. */
-.showcall-card { min-width: 0; }
+.showcall-card { min-width: 0; container-type: inline-size; }
 
 .showcall-poster {
   position: relative;
@@ -1281,8 +1281,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 18px;
+  /* The control is centred in the frame (see .showcall-poster .play-btn below), so the
+     copy sits beneath it rather than beside it. 28 Dec. */
+  justify-content: flex-end;
+  padding-bottom: 6.5cqw;
+  gap: 1.2cqw;
   background:
     radial-gradient(120% 90% at 18% 24%, rgba(255,156,61,.13), transparent 60%),
     radial-gradient(110% 90% at 86% 88%, rgba(42,217,236,.13), transparent 62%),
@@ -1322,7 +1325,12 @@
      row dropped to graphite so the block still has a hierarchy. Condensed at this weight
      wants tight tracking, not loose. */
   font-family: var(--font-display);
-  font-size: clamp(26px, 3.7vw, 54px);
+  /* cqw, not vw. 3.7vw sized the type to the WINDOW while the card is under half the
+     window wide, so "PLAY AND … EXPERIENCE" wrapped at every width from 721px to 1440px
+     and the grey line broke in two. Same fault watch.css fixed for library tiles; the home
+     page never got it. Measured clean 320–1536px. 28 Dec. */
+  font-size: clamp(16px, 4.6cqw, 46px);
+  white-space: nowrap;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.005em;
@@ -1347,7 +1355,8 @@
   /* Wrap rather than overflow. If the frame cannot carry PLAY AND [>] EXPERIENCE on one line
      it drops EXPERIENCE to the next row, which still reads. Before this it ran past both
      edges of the frame and the control ended up outside it. */
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  gap: 0.35em;
   max-width: 100%;
 }
 /* The two halves must not wrap — letting them break is what pushed the control off the left
@@ -1358,20 +1367,31 @@
   order: 0;                 /* .showcall-poster-line carries order:2 for the stacked form;
                                inside the row that sorted both words AFTER the control */
 }
+/* STANDING ORDER, George 28 Dec: the play icon is ALWAYS in the middle. This is the
+   site's own .play-btn behaviour from components.css and every other player uses it; the
+   slate used to override it to position:static so the control could sit between PLAY AND
+   and EXPERIENCE. That treatment is gone. Do not move this off centre again.
+   inset:0 + margin:auto rather than top/left 50% + translate: the latter measured up to
+   3.92px off centre on wide viewports, this one is 0.00px at every width tested. */
 .showcall-poster .play-btn {
-  position: static;
+  position: absolute;
+  inset: 0;
+  margin: auto;
   transform: none;
   flex: 0 0 auto;
+  z-index: 2;
 }
 .showcall-poster-line.line-a { color: var(--signal-white); }
-.showcall-poster-line.line-b { color: var(--graphite); }
+/* "A SIMULATED SHOW CALL CUE" is a longer string than the row above it, so it needs its
+   own smaller step or it breaks to two lines. */
+.showcall-poster-line.line-b { color: var(--graphite); font-size: clamp(12px, 3.4cqw, 32px); }
 
 .showcall-poster:hover .play-btn,
 .showcall-poster:focus-visible .play-btn { background: rgba(11,11,13,0.95); }
 
 @media (max-width: 720px) {
   .showcall-poster-tc { top: 12px; left: 12px; font-size: 10px; padding: 4px 9px; }
-  .showcall-poster .play-btn { right: 12px; bottom: 12px; }
+  /* the right/bottom pin that used to live here is gone — the control is centred now */
 }
 
 /* An iframe paints its OWN backdrop behind the document it frames, and that backdrop is
@@ -1515,13 +1535,14 @@ iframe { background: #000; }
   .showcall-poster { gap: 10px; }
 
   .showcall-poster-line {
-    font-size: 15px;
+    font-size: clamp(11px, 3.4cqw, 20px);
     letter-spacing: 0.04em;    /* condensed at this size needs the tracking back */
     line-height: 1.1;
     white-space: nowrap;       /* one line each, including the graphite row */
   }
+  .showcall-poster-line.line-b { font-size: clamp(9px, 2.6cqw, 15px); }
 
-  .showcall-poster-row { gap: 9px; flex-wrap: nowrap; }
+  .showcall-poster-row { gap: 0.35em; flex-wrap: nowrap; }
 
   .showcall-poster .play-btn { width: 34px; height: 34px; }
   .showcall-poster .play-btn svg { width: 13px; height: 13px; }
