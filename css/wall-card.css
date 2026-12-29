@@ -116,7 +116,7 @@
 
 /* Phones: the wall is only ~390px wide, so cqw-scaled type needs a step up to stay legible. */
 @container (max-width: 420px) {
-  .wall-card { padding: 12% 5cqw 12% var(--brk-clear, 14px); gap: 2cqw; }
+  .wall-card { padding: 12% 5cqw 20% var(--brk-clear, 14px); gap: 1cqw; }
   .wall-card-kind { font-size: 2.6cqw; padding: 0.7cqw 1.3cqw; }
   .wall-card-dates { font-size: 2.8cqw; }
   .wall-card-title { font-size: 5.8cqw; max-width: 100%; }
