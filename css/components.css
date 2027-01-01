@@ -483,6 +483,19 @@ html.is-scrolling .guest-tag:hover:not(:focus-within) .guest-tooltip {
    them now too, and index.html does not load watch.css — nor should it, since that sheet
    restyles .watch-segments and .watch-seg-tag, which the home page uses differently.
    Both pages load THIS file, so the chip lives here and there is one copy of it. */
+/* THE TOPIC IS AMBER. George, 1 Jan: "any episodes, cuetocuein20, or demo whatever the
+   topic should turn Amber. So if its mainstage=amber, backstage=amber etc." The card
+   names its own topic; that one tag and the eyebrow carry the amber, every other tag
+   keeps the cyan default. Additive — the pillar rules above are untouched. */
+.watch-hash.topic {
+  color: var(--tungsten-amber);
+  background: rgba(255, 156, 61, 0.08);
+  border-color: rgba(255, 156, 61, 0.22);
+}
+.video-eyebrow.topic {
+  color: var(--tungsten-amber);
+}
+
 .watch-hash {
   display: inline-block;
   font-family: var(--font-mono);

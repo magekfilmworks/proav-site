@@ -1,4 +1,9 @@
 User-agent: *
 Allow: /
 
+# Build and comparison pages — not for the index.
+Disallow: /bg-test-css.html
+Disallow: /bg-test-frames.html
+Disallow: /compare.html
+
 Sitemap: https://proavpodcast.fm/sitemap.xml
