@@ -2201,7 +2201,18 @@
           kind:  'QUOTE',
           dates: 'Will Smith',
           title: '"If you stay ready, you don\'t have to get ready"',
-          meta:  'The ProAV Podcast' }
+          meta:  'The ProAV Podcast' },
+
+        // c: 15 — the episode. APPENDED like the four before it, for the same reason: the
+        // SHOW cue stack addresses slides by index (c: 0 and c: 1 are GFX 1 Slide 1 and
+        // Slide 2), so inserting ahead of them would silently re-point the show call's own
+        // graphics. Its place in the rotation — FIRST — is set in LOOP below, not here.
+        { label: 'Episode',
+          kind:  'NEW EPISODE',
+          dates: 'TRT 01:06:19',
+          title: 'Conversations: Projectionist, Ron Clark',
+          meta:  'The ProAV Podcast \u00b7 Watch and listen',
+          href:  '/recordings' }
       ];
 
       // THE CUE STACK.
@@ -2292,7 +2303,8 @@
       // after the show call, so it is the first thing the wall offers once the show call has
       // had its turn.
       const LOOP = [
-        { kind: 'slide', c: 10, hold: WALL_BEAT },  // the show call — the wall opens on it
+        { kind: 'slide', c: 15, hold: WALL_BEAT },  // THE EPISODE — first, 31 Dec. George: promote it in slot one
+        { kind: 'slide', c: 10, hold: WALL_BEAT },  // the show call, second now
         { kind: 'slide', c: 11, hold: WALL_BEAT },  // the Discord invite, second, straight after it
         { kind: 'slide', c: 14, hold: WALL_BEAT },  // the borrowed line, third — George, 23 Dec
         { kind: 'slide', c: 12, hold: WALL_BEAT },  // Office Hours Global, fourth
