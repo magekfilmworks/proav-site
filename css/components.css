@@ -501,9 +501,13 @@ html.is-scrolling .guest-tag:hover:not(:focus-within) .guest-tooltip {
   font-family: var(--font-mono);
   font-size: 0.72rem;
   letter-spacing: 0.04em;
-  color: var(--data-cyan);
-  background: rgba(42, 217, 236, 0.08);
-  border: 1px solid rgba(42, 217, 236, 0.22);
+  /* Graphite, not cyan. George, 1 Jan: "I feel Cyan is overloaded right now."
+     Cyan was doing three jobs — the signal line, the cloud pillar, and every tag —
+     so the one amber topic chip had nothing to stand out against. The row reads as
+     metadata now, which is what it is; cyan goes back to meaning cloud. */
+  color: var(--graphite-light);
+  background: rgba(138, 138, 146, 0.07);
+  border: 1px solid rgba(138, 138, 146, 0.20);
   border-radius: 999px;
   padding: 4px 11px;
 }
