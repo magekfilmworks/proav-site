@@ -279,7 +279,9 @@
 
   <div class="show-in-hero" id="show">
     <div class="section-eyebrow reveal">THE SHOW</div>
-    <h2 class="section-title display reveal">Where live production actually happens.</h2>
+    <!-- Dimmed on this heading only, 31 Dec. George: "the white is blasting".
+         Inline so the shared .section-title is untouched and every other band keeps its own. -->
+    <h2 class="section-title display reveal" style="color:#9E9EA6">Where live production actually happens.</h2>
     <p class="show-copy reveal">
       Each episode pairs a look at the gear and workflows behind live
       production with FOH engineers, LDs, video
@@ -562,16 +564,28 @@
        site's own chrome, the full episode lives on /recordings. Served from images/ like
        the rest of the site video; poster is the episode thumbnail. No third-party embed
        on this page. The strip is still capped at three tiles; this makes two. -->
-  <div class="video-card reveal">
+  <div class="video-card showcall-card reveal">
     <div class="watch-segments" aria-hidden="true">
       <span class="watch-seg-tag active" data-seg="backstage">HIGHLIGHT</span>
       <span class="watch-seg-tag">01:09</span>
     </div>
-    <video controls playsinline preload="none"
-           poster="images/highlight-freelance-money-trap-v1.jpg"
-           style="display:block;width:100%;aspect-ratio:16/9;background:#000;border:1px solid rgba(245,245,240,.14)">
-      <source src="images/highlight-freelance-money-trap-v1.mp4" type="video/mp4">
-    </video>
+    <!-- Matches the show call tile: same .showcall-poster treatment, opens in the
+         lightbox rather than playing inline. George, 31 Dec: "the new one should match
+         the simulated video, and all video in that section should play in a light box". -->
+    <div class="showcall-poster" role="button" tabindex="0"
+         aria-label="Play the highlight full screen"
+         onclick="openHighlight()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openHighlight();}">
+      <div class="showcall-poster-tc"><span>HIGHLIGHT</span><span>TRT 00:01:09</span></div>
+      <!-- The control is absolutely centred (standing order, 28 Dec) so the words flow
+           behind it. "HIGHLIGHT" is long enough to run under it at the inherited 0.35em,
+           so the gap is widened on this row only. The button has not moved. -->
+      <div class="showcall-poster-row">
+        <span class="showcall-poster-line line-a">PLAY THE</span>
+        <span class="play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+        <span class="showcall-poster-line line-a">HIGHLIGHT</span>
+      </div>
+      <div class="showcall-poster-line line-b">THE FREELANCE MONEY TRAP</div>
+    </div>
     <div class="video-meta">
       <div class="video-eyebrow backstage">HIGHLIGHT</div>
       <div class="video-title">The Freelance Money Trap: When the Work Stops</div>
@@ -735,6 +749,21 @@
     </div>
   </div>
 </div>
+<!-- THE HIGHLIGHT, FULL SCREEN. Same shell as the show call's, its own video and its
+     own open/close so nothing of the cue wiring is dragged in. -->
+<div class="video-modal" id="hlModal" onclick="if(event.target===this) closeHighlight()">
+  <div class="video-modal-inner">
+    <button class="video-modal-close" onclick="closeHighlight()" aria-label="Close the highlight">&times;</button>
+    <div class="video-modal-frame">
+      <video id="hlVideo" class="showcall-video" playsinline webkit-playsinline
+             controls preload="metadata" poster="images/highlight-freelance-money-trap-v1.jpg"
+             title="The Freelance Money Trap: When the Work Stops">
+        <source src="images/highlight-freelance-money-trap-v1.mp4" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</div>
+
 <div class="video-modal" id="videoModal" onclick="if(event.target===this) closeVideoModal()">
   <div class="video-modal-inner">
     <button class="video-modal-close" onclick="closeVideoModal()" aria-label="Close video">&times;</button>
@@ -2174,7 +2203,19 @@
           kind:  'QUOTE',
           dates: 'Will Smith',
           title: '"If you stay ready, you don\'t have to get ready"',
-          meta:  'The ProAV Podcast' }
+          meta:  'The ProAV Podcast' },
+
+        // c: 15 — the episode. APPENDED like the four before it, for the same reason: the
+        // SHOW cue stack addresses slides by index (c: 0 and c: 1 are GFX 1 Slide 1 and
+        // Slide 2), so inserting ahead of them would silently re-point the show call's own
+        // graphics. Its place in the rotation — FIRST — is set in LOOP below, not here.
+        { label: 'Episode',
+          kind:  'NEW EPISODE',
+          dates: 'TRT 01:06:19',
+          title: 'Conversations: Projectionist, Ron Clark',
+          meta:  'The ProAV Podcast \u00b7 Watch and listen',
+          href:  '/recordings#proavpodepisodes',
+          art:   'images/wall-episode-ron-clark-v2.jpg' }
       ];
 
       // THE CUE STACK.
@@ -2265,7 +2306,8 @@
       // after the show call, so it is the first thing the wall offers once the show call has
       // had its turn.
       const LOOP = [
-        { kind: 'slide', c: 10, hold: WALL_BEAT },  // the show call — the wall opens on it
+        { kind: 'slide', c: 15, hold: WALL_BEAT },  // THE EPISODE — first, 31 Dec. George: promote it in slot one
+        { kind: 'slide', c: 10, hold: WALL_BEAT },  // the show call, second now
         { kind: 'slide', c: 11, hold: WALL_BEAT },  // the Discord invite, second, straight after it
         { kind: 'slide', c: 14, hold: WALL_BEAT },  // the borrowed line, third — George, 23 Dec
         { kind: 'slide', c: 12, hold: WALL_BEAT },  // Office Hours Global, fourth
@@ -3428,6 +3470,25 @@
               // Removing the attribute beats setting it empty, which would reload the page on
               // a press, and leaves an <a> that is simply not a link.
               if (s.href) card.href = s.href; else card.removeAttribute('href');
+              // THE ART, 31 Dec. Painted onto the card's own background so no element is
+              // added and no shared CSS is touched. The scrim keeps the type legible: solid
+              // at the left where the copy sits, opening up to the right where the picture
+              // reads. Any slide without `art` clears it and is byte-for-byte as before.
+              if (s.art) {
+                card.style.backgroundImage =
+                  'linear-gradient(90deg, rgba(11,11,13,0.95) 0%, rgba(11,11,13,0.93) 32%,' +
+                  ' rgba(11,11,13,0.58) 58%, rgba(11,11,13,0.42) 100%), url("' + s.art + '")';
+                card.style.backgroundSize = 'auto 100%';
+                card.style.backgroundPosition = 'right center';
+                card.style.backgroundRepeat = 'no-repeat';
+                card.style.backgroundOrigin = 'border-box';
+              } else {
+                card.style.backgroundImage = '';
+                card.style.backgroundSize = '';
+                card.style.backgroundPosition = '';
+                card.style.backgroundRepeat = '';
+                card.style.backgroundOrigin = '';
+              }
               if (cardKind) cardKind.textContent = s.kind || 'CLASS';
               // A slate that opens the 4K window stays in this tab and is handled by the
               // click below; a class slate goes out to its academy in a new one.
@@ -4102,5 +4163,30 @@
 })();
 </script>
 
+
+<script>
+  // THE HIGHLIGHT LIGHTBOX. Deliberately small: open, play, close. It shares the modal
+  // CSS with the show call but none of its cue or iframe wiring.
+  function openHighlight() {
+    var m = document.getElementById('hlModal'), v = document.getElementById('hlVideo');
+    if (!m || !v) return;
+    m.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    try { v.currentTime = 0; var p = v.play(); if (p && p.catch) p.catch(function(){}); } catch (e) {}
+  }
+  function closeHighlight() {
+    var m = document.getElementById('hlModal'), v = document.getElementById('hlVideo');
+    if (!m || !v) return;
+    try { v.pause(); v.currentTime = 0; } catch (e) {}
+    m.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      var m = document.getElementById('hlModal');
+      if (m && m.classList.contains('open')) closeHighlight();
+    }
+  });
+</script>
 </body>
 </html>
