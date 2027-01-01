@@ -642,7 +642,10 @@
       <span class="watch-seg-tag active" data-seg="backstage">WATCH</span>
       <span class="watch-seg-tag">3840 &times; 2160</span>
     </div>
+    <!-- Grid behind the show call poster, 1 Jan. The two radials are the ones from
+         radials dropped, 1 Jan: grid on black. No shared CSS touched. -->
     <div class="showcall-poster" role="button" tabindex="0"
+         style="background-image:linear-gradient(rgba(245,245,240,0.055) 1px,transparent 1px),linear-gradient(90deg,rgba(245,245,240,0.055) 1px,transparent 1px);background-size:58px 58px"
          aria-label="Open the 4K show call full screen"
          onclick="openShowCall()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openShowCall();}">
       <div class="showcall-poster-tc"><span>SHOW CALL</span><span>TRT 00:04:49</span></div>
