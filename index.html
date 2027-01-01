@@ -2212,7 +2212,8 @@
           dates: 'TRT 01:06:19',
           title: 'Conversations: Projectionist, Ron Clark',
           meta:  'The ProAV Podcast \u00b7 Watch and listen',
-          href:  '/recordings#proavpodepisodes' }
+          href:  '/recordings#proavpodepisodes',
+          art:   'images/wall-episode-ron-clark-v2.jpg' }
       ];
 
       // THE CUE STACK.
@@ -3467,6 +3468,25 @@
               // Removing the attribute beats setting it empty, which would reload the page on
               // a press, and leaves an <a> that is simply not a link.
               if (s.href) card.href = s.href; else card.removeAttribute('href');
+              // THE ART, 31 Dec. Painted onto the card's own background so no element is
+              // added and no shared CSS is touched. The scrim keeps the type legible: solid
+              // at the left where the copy sits, opening up to the right where the picture
+              // reads. Any slide without `art` clears it and is byte-for-byte as before.
+              if (s.art) {
+                card.style.backgroundImage =
+                  'linear-gradient(90deg, rgba(11,11,13,0.95) 0%, rgba(11,11,13,0.93) 32%,' +
+                  ' rgba(11,11,13,0.58) 58%, rgba(11,11,13,0.42) 100%), url("' + s.art + '")';
+                card.style.backgroundSize = 'auto 100%';
+                card.style.backgroundPosition = 'right center';
+                card.style.backgroundRepeat = 'no-repeat';
+                card.style.backgroundOrigin = 'border-box';
+              } else {
+                card.style.backgroundImage = '';
+                card.style.backgroundSize = '';
+                card.style.backgroundPosition = '';
+                card.style.backgroundRepeat = '';
+                card.style.backgroundOrigin = '';
+              }
               if (cardKind) cardKind.textContent = s.kind || 'CLASS';
               // A slate that opens the 4K window stays in this tab and is handled by the
               // click below; a class slate goes out to its academy in a new one.
