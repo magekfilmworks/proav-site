@@ -492,8 +492,11 @@ html.is-scrolling .guest-tag:hover:not(:focus-within) .guest-tooltip {
   background: rgba(255, 156, 61, 0.08);
   border-color: rgba(255, 156, 61, 0.22);
 }
-.video-eyebrow.topic {
-  color: var(--tungsten-amber);
+/* The format label — WATCH, LISTEN, HIGHLIGHT, EPISODE — is cyan. George, 1 Jan:
+   "Lets make this Cyan, keep things just a litte visual." Amber is left to mean one
+   thing only: the card's own topic tag. */
+.video-eyebrow.format {
+  color: var(--data-cyan);
 }
 
 .watch-hash {
