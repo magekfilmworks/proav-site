@@ -574,8 +574,11 @@
          aria-label="Play the highlight full screen"
          onclick="openHighlight()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openHighlight();}">
       <div class="showcall-poster-tc"><span>HIGHLIGHT</span><span>TRT 00:01:09</span></div>
-      <div class="showcall-poster-row">
-        <span class="showcall-poster-line line-a">PLAY THE</span>
+      <!-- The control is absolutely centred (standing order, 28 Dec) so the words flow
+           behind it. "HIGHLIGHT" is long enough to run under it at the inherited 0.35em,
+           so the gap is widened on this row only. The button has not moved. -->
+      <div class="showcall-poster-row" style="gap:clamp(1.8em,6cqw,3em)">
+        <span class="showcall-poster-line line-a">PLAY</span>
         <span class="play-btn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
         <span class="showcall-poster-line line-a">HIGHLIGHT</span>
       </div>
