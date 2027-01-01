@@ -241,7 +241,7 @@
          same one-tap play — but no cue dim, no zoom out of the tile, no PiP, no iframe path.
          George, 28 Nov: "just make the showcall video page player clean, play a video, close
          it." Do not re-sync it with index.html's; the difference is the point. -->
-    <div class="video-card watch-item reveal" data-tags="#mainstage #backstage #cloud #proavpodcast #tPAP">
+    <div class="video-card watch-item reveal" data-tags="#mainstage #backstage #cloud #proavpodcast #tPAP" data-topic="#backstage">
       <div class="watch-segments" aria-hidden="true">
         <span class="watch-seg-tag active" data-seg="backstage">WATCH</span>
         <span class="watch-seg-tag">3840 &times; 2160</span>
@@ -261,7 +261,7 @@
         <div class="showcall-poster-line line-b">A SIMULATED SHOW CALL CUE</div>
       </div>
       <div class="video-meta">
-        <div class="video-eyebrow backstage">WATCH</div>
+        <div class="video-eyebrow backstage topic">WATCH</div>
         <div class="video-title">Play and experience a simulated show call cue</div>
         <div class="watch-item-tags"></div>
       </div>
@@ -270,7 +270,7 @@
     <!-- THE SAME SHOW, AS AUDIO. The card beside this one plays the picture; this one plays
          the call. It is the Listen slot's strip from index.html, lifted without a change —
          the two pages never render it at the same time, so the ids cannot collide. -->
-    <div class="video-card watch-item reveal" data-tags="#mainstage #backstage #cloud #proavpodcast #tPAP">
+    <div class="video-card watch-item reveal" data-tags="#mainstage #backstage #cloud #proavpodcast #tPAP" data-topic="#backstage">
       <div class="watch-segments" aria-hidden="true">
         <span class="watch-seg-tag active" data-seg="backstage">LISTEN</span>
         <span class="watch-seg-tag">04:57</span>
@@ -297,7 +297,7 @@
         </div>
       </div>
       <div class="video-meta">
-        <div class="video-eyebrow backstage">LISTEN</div>
+        <div class="video-eyebrow backstage topic">LISTEN</div>
         <div class="video-title">Listen to the simulated show call</div>
         <div class="watch-item-tags"></div>
       </div>
@@ -338,7 +338,7 @@
     <!-- EPISODE 1. George, 31 Dec: the YouTube video plays here on the recordings page;
          the main page carries clips only. Apple sits beside it so the episode can be
          watched or heard without leaving the site. -->
-    <div class="video-card watch-item reveal" data-tags="#proavpodepisodes #mainstage #backstage #cloud #proavpodcast #tPAP">
+    <div class="video-card watch-item reveal" data-tags="#proavpodepisodes #mainstage #backstage #cloud #proavpodcast #tPAP" data-topic="#mainstage">
       <div class="watch-segments" aria-hidden="true">
         <span class="watch-seg-tag active" data-seg="backstage">WATCH</span>
         <span class="watch-seg-tag">1:06:19</span>
@@ -351,13 +351,13 @@
           style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>
       </div>
       <div class="video-meta">
-        <div class="video-eyebrow backstage">EPISODE</div>
+        <div class="video-eyebrow backstage topic">EPISODE</div>
         <div class="video-title">Conversations: Projectionist, Ron Clark</div>
         <div class="watch-item-tags"></div>
       </div>
     </div>
 
-    <div class="video-card watch-item reveal" data-tags="#proavpodepisodes #mainstage #backstage #cloud #proavpodcast #tPAP">
+    <div class="video-card watch-item reveal" data-tags="#proavpodepisodes #mainstage #backstage #cloud #proavpodcast #tPAP" data-topic="#mainstage">
       <div class="watch-segments" aria-hidden="true">
         <span class="watch-seg-tag active" data-seg="backstage">LISTEN</span>
         <span class="watch-seg-tag">1:06:19</span>
@@ -374,7 +374,7 @@
           style="position:absolute;top:50%;left:0;transform:translateY(-50%);display:block;width:100%;height:175px;border:0"></iframe>
       </div>
       <div class="video-meta">
-        <div class="video-eyebrow backstage">LISTEN</div>
+        <div class="video-eyebrow backstage topic">LISTEN</div>
         <div class="video-title">Conversations: Projectionist, Ron Clark</div>
         <div class="watch-item-tags"></div>
       </div>
@@ -394,7 +394,8 @@
       box.textContent = '';
       (el.getAttribute('data-tags') || '').split(/\s+/).filter(Boolean).forEach(function (t) {
         var s = document.createElement('span');
-        s.className = 'watch-hash';
+        /* The card names its own topic in data-topic; that tag alone goes amber. */
+        s.className = 'watch-hash' + (t === el.getAttribute('data-topic') ? ' topic' : '');
         s.textContent = t;
         box.appendChild(s);
       });
