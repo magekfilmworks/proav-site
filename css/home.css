@@ -787,6 +787,24 @@
   font-size: 15px;
   white-space: nowrap;
 }
+
+/* THE BORROWED LINE, closing the show description. Quieter than .show-creator-quote by colour,
+   not by size: --text-soft against his signal-white is what says which one is the show's own.
+   The rule is the signal gradient, cut to 44px so it reads as a mark rather than a divider.
+   28px below matches .show-copy's own margin-bottom so the segment cards keep their rhythm. */
+.epi-rule {
+  width: 44px;
+  height: 2px;
+  background: var(--signal-gradient);
+  margin: 0 0 14px;
+}
+.creator-epigraph {
+  margin: 0 0 28px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--text-soft);
+}
+.creator-epigraph .show-creator-attrib { font-size: 14px; }
 @media (max-width: 720px) {
   .show-creator { margin-top: 32px; padding-top: 22px; }
   .show-creator-line { font-size: 16px; }
@@ -899,6 +917,96 @@
   width: 100%;
   height: 175px;
   border: 0;
+}
+
+/* ═══ THE SHOW CALL, AS AUDIO ═══════════════════════════════════════════════════════════
+   A playout strip in the Listen slot: transport, the waveform as the scrub bar, a level
+   meter under it, and timecode rather than minutes — the same burn-in the wall carries in
+   the video, which is what ties this block to the rest of the page.
+
+   IT KEEPS THE 175px. That height is the one an Apple Podcasts player takes, and the embed
+   is still sitting commented out in index.html waiting on a SHOW_ID. Fitting the strip
+   inside it means the day the feed goes live, swapping one for the other moves nothing. */
+.sc-strip {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+}
+
+.sc-strip-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--graphite-light);
+}
+.sc-strip-code {
+  color: var(--signal-white);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;   /* the frame digits must not jitter the row */
+}
+
+.sc-strip-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: 1;
+  min-height: 0;
+}
+
+.sc-play {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--signal-white);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+.sc-play:hover,
+.sc-play:focus-visible { border-color: var(--tungsten-amber); background: rgba(255,156,61,0.10); }
+.sc-play:focus-visible { outline: 2px solid var(--data-cyan); outline-offset: 3px; }
+.sc-play svg { width: 16px; height: 16px; fill: currentColor; display: block; }
+.sc-play .sc-ico-pause { display: none; }
+.sc-strip.is-playing .sc-play .sc-ico-play { display: none; }
+.sc-strip.is-playing .sc-play .sc-ico-pause { display: block; }
+
+.sc-scrub {
+  flex: 1;
+  min-width: 0;        /* or the canvas refuses to shrink and pushes the column wide */
+  height: 100%;
+  cursor: pointer;
+}
+.sc-scrub:focus-visible { outline: 2px solid var(--data-cyan); outline-offset: 2px; }
+.sc-wave { display: block; width: 100%; height: 100%; }
+
+.sc-meter { display: block; width: 100%; height: 6px; flex: none; }
+
+@media (max-width: 720px) {
+  .sc-strip { padding: 12px 12px; gap: 8px; }
+  .sc-strip-top { font-size: 9px; letter-spacing: 0.12em; }
+  .sc-strip-code { font-size: 10.5px; }
+  .sc-play { width: 40px; height: 40px; }
+  .sc-strip-row { gap: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-play { transition: none; }
 }
 
 /* the tags above an audio player are labels, not buttons */
@@ -1162,7 +1270,7 @@
    It sits on its own row under the episode and the listen slot, full width, because a 4K
    frame deserves the whole column rather than half of one. `order` rather than moved markup,
    so the two existing cards are untouched. */
-.showcall-card { min-width: 0; }
+.showcall-card { min-width: 0; container-type: inline-size; }
 
 .showcall-poster {
   position: relative;
@@ -1173,8 +1281,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 18px;
+  /* The control is centred in the frame (see .showcall-poster .play-btn below), so the
+     copy sits beneath it rather than beside it. 28 Dec. */
+  justify-content: flex-end;
+  padding-bottom: 6.5cqw;
+  gap: 1.2cqw;
   background:
     radial-gradient(120% 90% at 18% 24%, rgba(255,156,61,.13), transparent 60%),
     radial-gradient(110% 90% at 86% 88%, rgba(42,217,236,.13), transparent 62%),
@@ -1214,7 +1325,12 @@
      row dropped to graphite so the block still has a hierarchy. Condensed at this weight
      wants tight tracking, not loose. */
   font-family: var(--font-display);
-  font-size: clamp(26px, 3.7vw, 54px);
+  /* cqw, not vw. 3.7vw sized the type to the WINDOW while the card is under half the
+     window wide, so "PLAY AND … EXPERIENCE" wrapped at every width from 721px to 1440px
+     and the grey line broke in two. Same fault watch.css fixed for library tiles; the home
+     page never got it. Measured clean 320–1536px. 28 Dec. */
+  font-size: clamp(16px, 4.6cqw, 46px);
+  white-space: nowrap;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.005em;
@@ -1239,7 +1355,8 @@
   /* Wrap rather than overflow. If the frame cannot carry PLAY AND [>] EXPERIENCE on one line
      it drops EXPERIENCE to the next row, which still reads. Before this it ran past both
      edges of the frame and the control ended up outside it. */
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  gap: 0.35em;
   max-width: 100%;
 }
 /* The two halves must not wrap — letting them break is what pushed the control off the left
@@ -1250,20 +1367,31 @@
   order: 0;                 /* .showcall-poster-line carries order:2 for the stacked form;
                                inside the row that sorted both words AFTER the control */
 }
+/* STANDING ORDER, George 28 Dec: the play icon is ALWAYS in the middle. This is the
+   site's own .play-btn behaviour from components.css and every other player uses it; the
+   slate used to override it to position:static so the control could sit between PLAY AND
+   and EXPERIENCE. That treatment is gone. Do not move this off centre again.
+   inset:0 + margin:auto rather than top/left 50% + translate: the latter measured up to
+   3.92px off centre on wide viewports, this one is 0.00px at every width tested. */
 .showcall-poster .play-btn {
-  position: static;
+  position: absolute;
+  inset: 0;
+  margin: auto;
   transform: none;
   flex: 0 0 auto;
+  z-index: 2;
 }
 .showcall-poster-line.line-a { color: var(--signal-white); }
-.showcall-poster-line.line-b { color: var(--graphite); }
+/* "A SIMULATED SHOW CALL CUE" is a longer string than the row above it, so it needs its
+   own smaller step or it breaks to two lines. */
+.showcall-poster-line.line-b { color: var(--graphite); font-size: clamp(12px, 3.4cqw, 32px); }
 
 .showcall-poster:hover .play-btn,
 .showcall-poster:focus-visible .play-btn { background: rgba(11,11,13,0.95); }
 
 @media (max-width: 720px) {
   .showcall-poster-tc { top: 12px; left: 12px; font-size: 10px; padding: 4px 9px; }
-  .showcall-poster .play-btn { right: 12px; bottom: 12px; }
+  /* the right/bottom pin that used to live here is gone — the control is centred now */
 }
 
 /* An iframe paints its OWN backdrop behind the document it frames, and that backdrop is
@@ -1407,13 +1535,14 @@ iframe { background: #000; }
   .showcall-poster { gap: 10px; }
 
   .showcall-poster-line {
-    font-size: 15px;
+    font-size: clamp(11px, 3.4cqw, 20px);
     letter-spacing: 0.04em;    /* condensed at this size needs the tracking back */
     line-height: 1.1;
     white-space: nowrap;       /* one line each, including the graphite row */
   }
+  .showcall-poster-line.line-b { font-size: clamp(9px, 2.6cqw, 15px); }
 
-  .showcall-poster-row { gap: 9px; flex-wrap: nowrap; }
+  .showcall-poster-row { gap: 0.35em; flex-wrap: nowrap; }
 
   .showcall-poster .play-btn { width: 34px; height: 34px; }
   .showcall-poster .play-btn svg { width: 13px; height: 13px; }
@@ -1480,4 +1609,106 @@ iframe { background: #000; }
 @media (max-width: 720px) {
   .showcall-link { padding: 18px 0 20px; gap: 8px; }
   .showcall-link-meta { font-size: 11px; letter-spacing: 0.06em; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LISTEN BAND — TWO COLUMNS. Added 21 Dec 2026.
+
+   The band was one full-width stack. .platform-btn is width:100%, so the click
+   zone on every row ran the whole page width, and four of the six rows were
+   social accounts already present in the nav icon bar.
+
+   Platforms left, social right. Each click zone now stops at its column edge,
+   because the button fills its grid cell instead of the page.
+
+   .listen-grid above is left as it was and is no longer used by index.html.
+   Nothing else in this file is touched.
+   ═════════════════════════════════════════════════════════════════════════ */
+
+.listen-split{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 clamp(32px, 5vw, 96px);
+  align-items: start;
+}
+
+/* 23 Dec: both column labels were set in --graphite (#4A4A52) at 12px, which on #0B0B0D is
+   barely above the background — George could not read them. --graphite-light (#8a8a92) is the
+   token the rest of the site uses for secondary labels, and 13px holds the tracking without
+   the label starting to compete with the rows under it. */
+.listen-col-label{
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--graphite-light);
+  padding: 0 4px 10px;
+  border-bottom: 1px solid var(--border-quiet);
+  margin-bottom: 6px;
+}
+
+
+@media (max-width: 720px){
+  .listen-split{ grid-template-columns: 1fr; }
+  .listen-col--follow{ margin-top: 18px; }
+
+}
+
+/* DISCORD BREATHES. In and out, 5s — about 12 a minute, a resting rate. It is
+   white: the swell and the dimming carry it, not colour. transform only, with
+   the origin on the left, so the rows below never move. */
+.listen-discord-label{
+  display: inline-block;
+  transform-origin: left center;
+  animation: listenBreath 5s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+}
+
+@keyframes listenBreath{
+  0%, 100% { transform: scale(1);     opacity: 0.72; }
+  42%      { transform: scale(1.075); opacity: 1;    }
+  56%      { transform: scale(1.075); opacity: 1;    }
+}
+
+/* A running animation outranks a normal declaration, so without this the breath
+   holds the word and :hover never turns it amber like every other row. */
+.listen-discord:hover .listen-discord-label{
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce){
+  .listen-discord-label{ animation: none; opacity: 1; }
+}
+
+/* PLACEHOLDER ROWS. For a platform that is not connected in Riverside yet and so
+   has no URL: a <span>, not an <a> -- nothing to click, nothing to 404. Swap the
+   span for an anchor with the real href as each one goes live and drop the Soon
+   tag. No row uses this today (iHeartRadio, the last one, was commented out of
+   index.html on 27 Dec); kept because the next platform will need it. */
+.listen-soon{
+  color: var(--graphite);
+  cursor: default;
+}
+.listen-soon .arrow{ color: var(--graphite); }
+
+/* .platform-btn:hover turns the row amber and nudges it right. These are not
+   links, so neither should happen. 4px is .platform-btn's own padding-left. */
+.listen-soon:hover{
+  color: var(--graphite);
+  padding-left: 4px;
+}
+.listen-soon:hover .arrow{ color: var(--graphite); }
+
+.listen-soon-tag{
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--graphite);
+  border: 1px solid var(--border-quiet);
+  border-radius: 2px;
+  padding: 2px 7px;
+  align-self: center;
+  white-space: nowrap;
 }

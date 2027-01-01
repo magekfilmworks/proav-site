@@ -163,7 +163,8 @@ section {
   --ch-title: 1;
   --ch-card: 1;
   --ch-body: 1;
-  --cue-fade: 3.2s;   /* how long a cue takes to MOVE LEVELS, matched to the wordmark's crossfade */
+  --cue-fade: 1.0s;   /* how long a cue takes to MOVE LEVELS. Was 3.2s, authored when CUE 1 sat at
+                         0.55; at 0.20 the same duration made the dim land long after "GO". George, 27 Dec. */
 
   /* How long each element of a cue takes to fade UP on the LED wall — the standby, the take,
      the "audio unmuted" note. Those sit in different boxes, so this has to be inherited from
