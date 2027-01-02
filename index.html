@@ -2224,6 +2224,18 @@
           title: 'Conversations: Projectionist, Ron Clark',
           meta:  'The ProAV Podcast \u00b7 Watch and listen',
           href:  '/recordings#proavpodepisodes',
+          art:   'images/wall-episode-ron-clark-v2.jpg' },
+
+        // c: 16 — Cue to Cue in 20, first episode. APPENDED, same reason as every slide
+        // above: the SHOW cue stack addresses slides by index, so nothing may be inserted
+        // ahead of them. Its place in the rotation is set in LOOP below, not here. It
+        // shares the episode's wall art — same guest, same shoot. 1 Jan.
+        { label: 'Episode',
+          kind:  'CUE TO CUE IN 20',
+          dates: 'TRT 00:20:06',
+          title: 'Cue to Cue in 20: Projectionist, Ron Clark',
+          meta:  'The ProAV Podcast \u00b7 Watch and listen',
+          href:  '/recordings#cuetocue20',
           art:   'images/wall-episode-ron-clark-v2.jpg' }
       ];
 
@@ -2316,7 +2328,8 @@
       // had its turn.
       const LOOP = [
         { kind: 'slide', c: 15, hold: WALL_BEAT },  // THE EPISODE — first, 31 Dec. George: promote it in slot one
-        { kind: 'slide', c: 10, hold: WALL_BEAT },  // the show call, second now
+        { kind: 'slide', c: 16, hold: WALL_BEAT },  // CUE TO CUE IN 20 — straight after it, 1 Jan
+        { kind: 'slide', c: 10, hold: WALL_BEAT },  // the show call, third now
         { kind: 'slide', c: 11, hold: WALL_BEAT },  // the Discord invite, second, straight after it
         { kind: 'slide', c: 14, hold: WALL_BEAT },  // the borrowed line, third — George, 23 Dec
         { kind: 'slide', c: 12, hold: WALL_BEAT },  // Office Hours Global, fourth
